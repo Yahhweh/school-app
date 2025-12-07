@@ -1,7 +1,6 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
-import kegly.organisation.schoolconsoleapp.db.SchemaLoader;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,11 +8,12 @@ import org.junit.jupiter.api.Test;
 import java.sql.SQLException;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 class GroupDaoTest extends AbstractDaoTest {
 
     private static final String SQL_DATA = "datasets/group_dao.sql";
+
     private GroupDao groupDao;
 
     @BeforeEach
@@ -23,10 +23,9 @@ class GroupDaoTest extends AbstractDaoTest {
 
     @Test
     void findAll_ReturnsEmptyList_WhenNoGroupsExist() {
-        List<Group> expected = List.of();
         List<Group> result = groupDao.findAll();
 
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(List.of());
     }
 
     @Test
@@ -40,18 +39,19 @@ class GroupDaoTest extends AbstractDaoTest {
 
         List<Group> result = groupDao.findAll();
 
-        assertEquals(expected, result);
+        assertThat(expected).isEqualTo(result);
+        assertThat(result.get(0).getName()).isInstanceOf(String.class);
     }
 
     @Test
     void findWithLessOrEqualStudents_ReturnsMatchingGroups() throws SQLException {
-        SchemaLoader schemaLoader = new SchemaLoader();
-        schemaLoader.runScript(connectionProvider.getConnection(), SQL_DATA);
+        initializer.runScript(connectionProvider.getConnection(), SQL_DATA);
+
+        Group expected = new Group(200, "Group B");
 
         List<Group> result = groupDao.findWithLessOrEqualStudents(1);
 
-        assertEquals(1, result.size());
-        assertEquals("Group B", result.get(0).getName());
-        assertEquals(200, result.get(0).getId());
+        assertThat(result).isEqualTo(List.of(expected));
+
     }
 }

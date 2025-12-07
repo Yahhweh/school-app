@@ -14,7 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,7 +41,8 @@ class SchoolDataFacadeTest {
         List<Group> result = schoolDataFacade.findGroupsWithLessOrEqualStudents(count);
 
         verify(groupDao).findWithLessOrEqualStudents(count);
-        assertEquals(expected, result);
+
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
@@ -54,7 +55,8 @@ class SchoolDataFacadeTest {
         List<Student> result = schoolDataFacade.findByCourseName(courseName);
 
         verify(studentDao).findByCourseName(courseName);
-        assertEquals(expected, result);
+
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test

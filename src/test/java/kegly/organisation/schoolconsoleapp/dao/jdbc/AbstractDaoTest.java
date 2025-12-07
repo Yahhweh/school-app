@@ -10,6 +10,7 @@ import java.sql.Statement;
 public abstract class AbstractDaoTest {
 
     protected ConnectionProvider connectionProvider;
+    protected SchemaLoader initializer;
 
     @BeforeEach
     public void setup() throws Exception {
@@ -20,7 +21,7 @@ public abstract class AbstractDaoTest {
 
             statement.execute("DROP ALL OBJECTS");
 
-            SchemaLoader initializer = new SchemaLoader();
+            initializer = new SchemaLoader();
             initializer.runScript(conn, "schema.sql");
         }
     }

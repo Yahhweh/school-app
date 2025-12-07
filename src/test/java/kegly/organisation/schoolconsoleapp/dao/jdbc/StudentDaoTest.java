@@ -1,7 +1,6 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
-import kegly.organisation.schoolconsoleapp.db.SchemaLoader;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class StudentDaoTest extends AbstractDaoTest {
     private static final String SQL_DATA = "datasets/student_dao.sql";
+
     private StudentDao studentDao;
 
     @BeforeEach
@@ -27,8 +27,7 @@ class StudentDaoTest extends AbstractDaoTest {
 
     @Test
     void save_PersistsStudent_WhenStudentIsNew() throws SQLException {
-        SchemaLoader schemaLoader = new SchemaLoader();
-        schemaLoader.runScript(connectionProvider.getConnection(), SQL_DATA);
+        initializer.runScript(connectionProvider.getConnection(), SQL_DATA);
 
         List<Student> initialStudents = studentDao.findAll();
         int initialSize = initialStudents.size();
@@ -47,8 +46,7 @@ class StudentDaoTest extends AbstractDaoTest {
 
     @Test
     void update_UpdatesStudentData_WhenStudentExists() throws SQLException {
-        SchemaLoader schemaLoader = new SchemaLoader();
-        schemaLoader.runScript(connectionProvider.getConnection(), SQL_DATA);
+        initializer.runScript(connectionProvider.getConnection(), SQL_DATA);
 
         Student student = new Student(1, "Tom", "Hanks");
         studentDao.save(student);
@@ -82,8 +80,7 @@ class StudentDaoTest extends AbstractDaoTest {
 
     @Test
     void removeFromCourse_RemovesAssociation_WhenStudentIsEnrolledInCourse() throws SQLException {
-        SchemaLoader schemaLoader = new SchemaLoader();
-        schemaLoader.runScript(connectionProvider.getConnection(), SQL_DATA);
+        initializer.runScript(connectionProvider.getConnection(), SQL_DATA);
 
         Student student = new Student(1, "Tom", "Hanks");
         studentDao.save(student);

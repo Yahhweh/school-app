@@ -33,6 +33,4 @@ public class GroupsGeneratorTest {
         groupsGenerator.generate(0);
         verify(mockJdbcGroupDao, times(0)).save(any(Group.class));
     }
-
-
 }

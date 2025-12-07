@@ -40,9 +40,7 @@ public class JdbcGroupDao implements GroupDao {
                 result.add(mapRow(rs));
             }
             return result;
-
-        } catch (
-            SQLException exception) {
+        } catch (SQLException exception) {
             throw new DaoException(exception.toString());
         }
     }
@@ -62,9 +60,7 @@ public class JdbcGroupDao implements GroupDao {
                     throw new DaoException("Failed to save course: ID not obtained");
                 }
             }
-
-        } catch (
-            SQLException exception) {
+        } catch (SQLException exception) {
             throw new DaoException(exception.getMessage());
         }
     }
@@ -82,8 +78,7 @@ public class JdbcGroupDao implements GroupDao {
                     groups.add(mapRow(resultSet));
                 }
             }
-        } catch (
-            SQLException e) {
+        } catch (SQLException e) {
             throw new DaoException("Failed to find groups with student count constraint", e);
         }
         return groups;

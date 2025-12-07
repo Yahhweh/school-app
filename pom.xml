@@ -17,6 +17,7 @@
         <maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
         <mockito-core.version>5.12.0</mockito-core.version>
         <postgresql.version>42.7.8</postgresql.version>
+        <assertj-core.version>3.21.0</assertj-core.version>
     </properties>
 
     <dependencies>
@@ -54,6 +55,13 @@
         </dependency>
 
         <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj-core.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
@@ -75,7 +83,9 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>kegly.organisation.school-console-app.Main</mainClass>
+                            <mainClass>
+                                kegly.organisation.school-console-app.Main
+                            </mainClass>
                         </manifest>
                     </archive>
                 </configuration>

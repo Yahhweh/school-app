@@ -12,9 +12,10 @@ public class SchoolDataFacade {
 
     private static final int COURSE_AMOUNT = 10;
     private static final int GROUPS_AMOUNT = 10;
-    private static final int studentsAmount = 200;
+    private static final int STUDENT_AMOUNT = 200;
     private static final int MIN_COURSES_PER_STUDENT = 1;
     private static final int MAX_COURSES_PER_STUDENT = 3;
+    
     private final StudentDao studentDao;
     private final GroupDao groupDao;
     private final CourseDao courseDao;
@@ -32,7 +33,7 @@ public class SchoolDataFacade {
         new CourseGenerator(courseDao).generate(COURSE_AMOUNT);
         new GroupsGenerator(groupDao).generate(GROUPS_AMOUNT);
         StudentsGenerator studentsGenerator = new StudentsGenerator(studentDao, groupDao);
-        studentsGenerator.generate(studentsAmount);
+        studentsGenerator.generate(STUDENT_AMOUNT);
         studentsGenerator.assignRandomGroups(10, 30);
 
         new StudentsToCoursesGenerator(
@@ -40,7 +41,7 @@ public class SchoolDataFacade {
             courseDao,
             MIN_COURSES_PER_STUDENT,
             MAX_COURSES_PER_STUDENT
-        ).generate(studentsAmount);
+        ).generate(STUDENT_AMOUNT);
 
         System.out.println("Data initialization completed.\n");
 
