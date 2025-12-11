@@ -5,5 +5,3 @@ VALUES (100, 'Math Group');
 INSERT INTO courses (course_id, course_name,
                      course_description)
 VALUES (50, 'Biology', 'Basic Biology');
-
-INSERT INTO students()

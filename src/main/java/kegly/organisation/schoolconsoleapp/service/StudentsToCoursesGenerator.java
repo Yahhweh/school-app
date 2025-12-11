@@ -4,12 +4,15 @@ import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+@Service
 public class StudentsToCoursesGenerator implements DataGenerator {
 
     private final StudentDao studentDao;
@@ -20,8 +23,8 @@ public class StudentsToCoursesGenerator implements DataGenerator {
 
     public StudentsToCoursesGenerator(StudentDao studentDao,
                                       CourseDao courseDao,
-                                      int minCoursesPerStudent,
-                                      int maxCoursesPerStudent) {
+                                      @Value("${course.generator.min-courses}") int minCoursesPerStudent,
+                                      @Value("${course.generator.max-courses}") int maxCoursesPerStudent) {
         this.studentDao = studentDao;
         this.courseDao = courseDao;
         this.minCoursesPerStudent = minCoursesPerStudent;

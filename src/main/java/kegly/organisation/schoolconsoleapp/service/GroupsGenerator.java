@@ -2,9 +2,11 @@ package kegly.organisation.schoolconsoleapp.service;
 
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
+import org.springframework.stereotype.Service;
 
 import java.util.Random;
 
+@Service
 public class GroupsGenerator implements DataGenerator {
 
     private final static int ALPHABET_SIZE = 26;

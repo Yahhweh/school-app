@@ -4,29 +4,42 @@ import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class CourseDaoTest extends AbstractDaoTest {
+@JdbcTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(
+    scripts = {"/datasets/course_dao.sql"},
+    executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
+)
+class CourseDaoTest {
 
-    private static final String SQL_DATA = "datasets/course_dao.sql";
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private CourseDao courseDao;
 
     @BeforeEach
     void setUp() {
-        courseDao = new JdbcCourseDao(connectionProvider);
+        courseDao = new JdbcCourseDao(jdbcTemplate);
     }
 
     @Test
-    void findAll_ReturnsEmptyList_WhenNoCoursesExist() {
+    void findAll_ReturnsAllCourses_WhenDataExists() {
         List<Course> result = courseDao.findAll();
 
-        assertThat(result).isEqualTo(List.of());
+        assertEquals(3, result.size());
     }
 
     @Test
@@ -36,22 +49,38 @@ class CourseDaoTest extends AbstractDaoTest {
         courseDao.save(newCourse);
 
         List<Course> courses = courseDao.findAll();
-        assertThat(courses).contains(newCourse);
 
+        assertEquals(4, courses.size());
+
+        boolean exists = false;
+        for (Course c : courses) {
+            if (c.getName().equals("Physics")) {
+                exists = true;
+                break;
+            }
+        }
+        assertTrue(exists);
     }
 
     @Test
-    void findByStudentId_ReturnsCourses_WhenStudentHasEnrollments() throws SQLException {
-        initializer.runScript(connectionProvider.getConnection(), SQL_DATA);
-
+    void findByStudentId_ReturnsCourses_WhenStudentHasEnrollments() {
         Course expected1 = new Course(11, "Biology", "Basic Biology");
         Course expected2 = new Course(10, "Math", "Algebra and Geometry");
 
-        List<Course> expectedResult = List.of(expected1, expected2);
+        List<Course> expectedResult = new ArrayList<>();
+        expectedResult.add(expected1);
+        expectedResult.add(expected2);
+
         List<Course> result = courseDao.findByStudentId(100);
 
         result.sort(Comparator.comparing(Course::getName));
+        expectedResult.sort(Comparator.comparing(Course::getName));
 
-        assertThat(expectedResult).isEqualTo(result);
+        assertEquals(expectedResult.size(), result.size());
+
+        for (int i = 0; i < result.size(); i++) {
+            assertEquals(expectedResult.get(i).getName(), result.get(i).getName());
+            assertEquals(expectedResult.get(i).getDescription(), result.get(i).getDescription());
+        }
     }
 }

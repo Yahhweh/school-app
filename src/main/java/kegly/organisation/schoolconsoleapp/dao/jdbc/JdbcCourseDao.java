@@ -2,16 +2,18 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
-import kegly.organisation.schoolconsoleapp.db.ConnectionProvider;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import kegly.organisation.schoolconsoleapp.rowMapper.CourseRowMapper;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
+@Repository
 public class JdbcCourseDao implements CourseDao {
 
     private static final String FIND_COURSES_BY_STUDENT_ID_SQL = """
@@ -24,80 +26,46 @@ public class JdbcCourseDao implements CourseDao {
     private final static String FIND_SQL = "SELECT * FROM courses";
     private final static String SAVE_SQL = "INSERT INTO courses(course_name, course_description) VALUES (?, ?)";
 
-    private final ConnectionProvider connectionProvider;
+    private final JdbcTemplate jdbcTemplate;
+    private final CourseRowMapper courseRowMapper = new CourseRowMapper();
 
-    public JdbcCourseDao(ConnectionProvider connectionProvider) {
-        this.connectionProvider = connectionProvider;
+    public JdbcCourseDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
     public List<Course> findAll() {
-        try (Connection connection = connectionProvider.getConnection();
-             PreparedStatement st = connection.prepareStatement(FIND_SQL);
-             ResultSet rs = st.executeQuery()) {
-
-            List<Course> result = new ArrayList<>();
-            while (rs.next()) {
-                result.add(mapRow(rs));
-            }
-            return result;
-
-        } catch (SQLException exception) {
-            throw new DaoException("Failed to find all courses", exception);
+        try {
+            return jdbcTemplate.query(FIND_SQL, courseRowMapper);
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
         }
     }
 
     @Override
     public void save(Course course) {
-        try (Connection connection = connectionProvider.getConnection();
-             PreparedStatement st = connection.prepareStatement(SAVE_SQL, PreparedStatement.RETURN_GENERATED_KEYS)) {
+        try {
+            KeyHolder keyHolder = new GeneratedKeyHolder();
 
-            st.setString(1, course.getName());
-            st.setString(2, course.getDescription());
+            jdbcTemplate.update(con -> {
+                PreparedStatement preparedStatement = con.prepareStatement(SAVE_SQL, new String[]{"course_id"});
+                preparedStatement.setString(1, course.getName());
+                preparedStatement.setString(2, course.getDescription());
+                return preparedStatement;
+            }, keyHolder);
 
-            st.executeUpdate();
-
-            try (ResultSet resultSet = st.getGeneratedKeys()) {
-                if (resultSet.next()) {
-                    course.setId(resultSet.getInt(1));
-                } else {
-                    throw new DaoException("Failed to save course: ID not obtained");
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new DaoException("Failed to save course: " + course.getName(), exception);
+            course.setId(keyHolder.getKey().intValue());
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
         }
     }
 
     @Override
     public List<Course> findByStudentId(int studentId) {
-        try (Connection connection = connectionProvider.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_COURSES_BY_STUDENT_ID_SQL)) {
-
-            statement.setInt(1, studentId);
-            return extractCourses(statement);
-
-        } catch (SQLException e) {
-            throw new DaoException("Failed to find courses for student ID: " + studentId, e);
+        try {
+            return jdbcTemplate.query(FIND_COURSES_BY_STUDENT_ID_SQL, courseRowMapper, studentId);
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
         }
-    }
-
-    private List<Course> extractCourses(PreparedStatement statement) throws SQLException {
-        List<Course> result = new ArrayList<>();
-
-        try (ResultSet rs = statement.executeQuery()) {
-            while (rs.next()) {
-                result.add(mapRow(rs));
-            }
-        }
-        return result;
-    }
-
-    private Course mapRow(ResultSet rs) throws SQLException {
-        Integer courseId = rs.getObject("course_id", Integer.class);
-        String courseName = rs.getString("course_name");
-        String courseDescription = rs.getString("course_description");
-        return new Course(courseId, courseName, courseDescription);
     }
 }

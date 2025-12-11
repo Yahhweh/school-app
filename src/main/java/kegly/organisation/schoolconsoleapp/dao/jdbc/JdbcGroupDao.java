@@ -2,13 +2,18 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
-import kegly.organisation.schoolconsoleapp.db.ConnectionProvider;
 import kegly.organisation.schoolconsoleapp.entity.Group;
+import kegly.organisation.schoolconsoleapp.rowMapper.GroupRowMapper;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
 
-import java.sql.*;
-import java.util.ArrayList;
+import java.sql.PreparedStatement;
 import java.util.List;
 
+@Repository
 public class JdbcGroupDao implements GroupDao {
 
     private static final String FIND_ALL_SQL = "SELECT * FROM groups";
@@ -22,71 +27,42 @@ public class JdbcGroupDao implements GroupDao {
         HAVING COUNT(s.student_id) <= ?
         """;
 
-    private final ConnectionProvider dBConnectionProvider;
+    private final JdbcTemplate jdbcTemplate;
+    private final GroupRowMapper groupRowMapper = new GroupRowMapper();
 
-    public JdbcGroupDao(ConnectionProvider dBConnectionProvider) {
-        this.dBConnectionProvider = dBConnectionProvider;
+    public JdbcGroupDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
     public List<Group> findAll() {
-        List<Group> result = new ArrayList<>();
+        try {
+            return jdbcTemplate
+                .query(FIND_ALL_SQL, groupRowMapper);
 
-        try (Connection connection = dBConnectionProvider.getConnection();
-             PreparedStatement st = connection.prepareStatement(FIND_ALL_SQL);
-             ResultSet rs = st.executeQuery()) {
-
-            while (rs.next()) {
-                result.add(mapRow(rs));
-            }
-            return result;
-        } catch (SQLException exception) {
-            throw new DaoException(exception.toString());
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
         }
     }
 
     @Override
     public void save(Group group) {
-        try (Connection connection = dBConnectionProvider.getConnection();
-             PreparedStatement st = connection.prepareStatement(SAVE_SQL, Statement.RETURN_GENERATED_KEYS)) {
+        try {
+            KeyHolder keyHolder = new GeneratedKeyHolder();
 
-            st.setString(1, group.getName());
-            st.executeUpdate();
-
-            try (ResultSet resultSet = st.getGeneratedKeys()) {
-                if (resultSet.next()) {
-                    group.setId(resultSet.getInt(1));
-                } else {
-                    throw new DaoException("Failed to save course: ID not obtained");
-                }
-            }
-        } catch (SQLException exception) {
-            throw new DaoException(exception.getMessage());
+            jdbcTemplate.update(con -> {
+                PreparedStatement preparedStatement = con.prepareStatement(SAVE_SQL, new String[]{"group_id"});
+                preparedStatement.setString(1, group.getName());
+                return preparedStatement;
+            }, keyHolder);
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
         }
     }
 
     @Override
     public List<Group> findWithLessOrEqualStudents(int count) {
-        List<Group> groups = new ArrayList<>();
-        try (Connection connection = dBConnectionProvider.getConnection();
-             PreparedStatement st = connection.prepareStatement(FIND_WITH_LESS_OR_EQUAL_STUDENTS_SQL)) {
-
-            st.setInt(1, count);
-
-            try (ResultSet resultSet = st.executeQuery()) {
-                while (resultSet.next()) {
-                    groups.add(mapRow(resultSet));
-                }
-            }
-        } catch (SQLException e) {
-            throw new DaoException("Failed to find groups with student count constraint", e);
-        }
-        return groups;
-    }
-
-    private Group mapRow(ResultSet rs) throws SQLException {
-        Integer groupId = rs.getObject("group_id", Integer.class);
-        String groupName = rs.getString("group_name");
-        return new Group(groupId, groupName);
+        return jdbcTemplate.query(
+            FIND_WITH_LESS_OR_EQUAL_STUDENTS_SQL, groupRowMapper, count);
     }
 }
