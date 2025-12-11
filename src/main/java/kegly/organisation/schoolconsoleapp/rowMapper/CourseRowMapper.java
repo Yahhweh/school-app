@@ -1,0 +1,20 @@
+package kegly.organisation.schoolconsoleapp.rowMapper;
+
+import kegly.organisation.schoolconsoleapp.entity.Course;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.Nullable;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class CourseRowMapper implements RowMapper<Course> {
+
+    @Nullable
+    @Override
+    public Course mapRow(ResultSet rs, int rowNum) throws SQLException {
+        Integer courseId = rs.getObject("course_id", Integer.class);
+        String courseName = rs.getString("course_name");
+        String courseDescription = rs.getString("course_description");
+        return new Course(courseId, courseName, courseDescription);
+    }
+}
