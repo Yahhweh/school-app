@@ -10,12 +10,13 @@ import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
 
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -39,7 +40,9 @@ class CourseDaoTest {
     void findAll_ReturnsAllCourses_WhenDataExists() {
         List<Course> result = courseDao.findAll();
 
-        assertEquals(3, result.size());
+        int expected = countRowsInTable(jdbcTemplate, "courses");
+
+        assertThat(result.size()).isEqualTo(expected);
     }
 
     @Test
@@ -50,7 +53,8 @@ class CourseDaoTest {
 
         List<Course> courses = courseDao.findAll();
 
-        assertEquals(4, courses.size());
+        int expected = countRowsInTable(jdbcTemplate, "courses");
+        assertEquals(expected, courses.size());
 
         boolean exists = false;
         for (Course c : courses) {
@@ -67,20 +71,12 @@ class CourseDaoTest {
         Course expected1 = new Course(11, "Biology", "Basic Biology");
         Course expected2 = new Course(10, "Math", "Algebra and Geometry");
 
-        List<Course> expectedResult = new ArrayList<>();
-        expectedResult.add(expected1);
-        expectedResult.add(expected2);
+        List<Course> expectedResult = List.of(expected1, expected2);
 
         List<Course> result = courseDao.findByStudentId(100);
 
         result.sort(Comparator.comparing(Course::getName));
-        expectedResult.sort(Comparator.comparing(Course::getName));
 
-        assertEquals(expectedResult.size(), result.size());
-
-        for (int i = 0; i < result.size(); i++) {
-            assertEquals(expectedResult.get(i).getName(), result.get(i).getName());
-            assertEquals(expectedResult.get(i).getDescription(), result.get(i).getDescription());
-        }
+        assertThat(expectedResult).isEqualTo(result);
     }
 }

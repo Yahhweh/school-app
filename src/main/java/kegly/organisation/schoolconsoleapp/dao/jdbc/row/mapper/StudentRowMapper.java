@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.rowMapper;
+package kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper;
 
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.springframework.jdbc.core.RowMapper;
@@ -11,6 +11,7 @@ public class StudentRowMapper implements RowMapper<Student> {
     @Nullable
     @Override
     public Student mapRow(ResultSet rs, int rowNum) throws SQLException {
+
         Integer studentId = rs.getObject("student_id", Integer.class);
         Integer groupId = rs.getObject("group_id", Integer.class);
         String firstName = rs.getString("first_name");

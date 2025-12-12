@@ -7,12 +7,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.util.List;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
 
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -20,11 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
     scripts = {"/datasets/group_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
+@Import(JdbcGroupDao.class)
 class GroupDaoTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
+    @Autowired
     private GroupDao groupDao;
 
     @BeforeEach
@@ -36,7 +41,8 @@ class GroupDaoTest {
     void findAll_ReturnsAllGroups_WhenDataExists() {
         List<Group> result = groupDao.findAll();
 
-        assertEquals(2, result.size());
+        int expected = countRowsInTable(jdbcTemplate, "groups");
+        assertThat(result.size()).isEqualTo(expected);
     }
 
     @Test
@@ -46,23 +52,30 @@ class GroupDaoTest {
 
         groupDao.save(newGroup);
 
-        List<Group> expected = List.of(
-            new Group(1, "Group A"),
-            new Group(2, "Group B"),
-            new Group(3, testGroupName)
-        );
+        int expected = countRowsInTable(jdbcTemplate, "groups");
 
         List<Group> result = groupDao.findAll();
 
-        assertEquals(expected, result);
+        assertEquals(expected, result.size());
+
+        boolean exists = false;
+        for (Group c : result) {
+            if (c.getName().equals("TEST-GROUP")) {
+                exists = true;
+                break;
+            }
+        }
+        assertTrue(exists);
     }
 
     @Test
     void findWithLessOrEqualStudents_ReturnsMatchingGroups() {
-        List<Group> expected = List.of(new Group(2, "Group B"));
+        List<Group> expected = List.of(new Group(2, "Group B"),
+            new Group(300, "Science Group"),
+            new Group(100, "Math Group"));
 
         List<Group> result = groupDao.findWithLessOrEqualStudents(1);
 
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 }

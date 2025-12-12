@@ -2,8 +2,8 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.StudentRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Student;
-import kegly.organisation.schoolconsoleapp.rowMapper.StudentRowMapper;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -23,7 +23,7 @@ public class JdbcStudentDao implements StudentDao {
     private static final String DELETE_BY_ID_SQL = "DELETE FROM students WHERE student_id = ?";
 
     private static final String REMOVE_FROM_COURSE_SQL = "DELETE FROM student_courses WHERE student_id = ? AND course_id = ?";
-    private static final String ADD_COURSE_TO_STUDENT_SQL = "INSERT INTO student_courses(student_id, course_id) VALUES(?, ?)";
+    private static final String ADD_COURSE_TO_STUDENT_SQL = "INSERT INTO student_courses(student_id, course_id) VALUES(?, ?) ON CONFLICT(student_id, course_id) DO NOTHING";
 
     private static final String FIND_BY_COURSE_NAME_SQL = """
         SELECT s.student_id, s.group_id, s.first_name, s.last_name

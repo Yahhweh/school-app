@@ -2,8 +2,8 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.GroupRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Group;
-import kegly.organisation.schoolconsoleapp.rowMapper.GroupRowMapper;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
