@@ -28,10 +28,12 @@ public class JdbcGroupDao implements GroupDao {
         """;
 
     private final JdbcTemplate jdbcTemplate;
-    private final GroupRowMapper groupRowMapper = new GroupRowMapper();
 
-    public JdbcGroupDao(JdbcTemplate jdbcTemplate) {
+    private final GroupRowMapper groupRowMapper;
+
+    public JdbcGroupDao(JdbcTemplate jdbcTemplate, GroupRowMapper groupRowMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.groupRowMapper = groupRowMapper;
     }
 
     @Override

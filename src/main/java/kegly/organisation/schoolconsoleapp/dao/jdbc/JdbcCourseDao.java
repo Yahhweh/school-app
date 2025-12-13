@@ -27,10 +27,11 @@ public class JdbcCourseDao implements CourseDao {
     private final static String SAVE_SQL = "INSERT INTO courses(course_name, course_description) VALUES (?, ?)";
 
     private final JdbcTemplate jdbcTemplate;
-    private final CourseRowMapper courseRowMapper = new CourseRowMapper();
+    private final CourseRowMapper courseRowMapper;
 
-    public JdbcCourseDao(JdbcTemplate jdbcTemplate) {
+    public JdbcCourseDao(JdbcTemplate jdbcTemplate, CourseRowMapper courseRowMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.courseRowMapper = courseRowMapper;
     }
 
     @Override

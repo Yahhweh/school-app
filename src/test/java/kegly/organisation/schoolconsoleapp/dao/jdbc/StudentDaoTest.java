@@ -1,12 +1,14 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.StudentRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 
@@ -20,16 +22,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
     scripts = {"/datasets/student_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
+@Import(StudentRowMapper.class)
 class StudentDaoTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
+    @Autowired
+    private StudentRowMapper studentRowMapper;
     private StudentDao studentDao;
 
     @BeforeEach
     void setUp() {
-        studentDao = new JdbcStudentDao(jdbcTemplate);
+        studentDao = new JdbcStudentDao(jdbcTemplate, studentRowMapper);
     }
 
     @Test

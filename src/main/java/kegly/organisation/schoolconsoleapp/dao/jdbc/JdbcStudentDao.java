@@ -34,10 +34,11 @@ public class JdbcStudentDao implements StudentDao {
         """;
 
     private final JdbcTemplate jdbcTemplate;
-    private final StudentRowMapper studentRowMapper = new StudentRowMapper();
+    private final StudentRowMapper studentRowMapper;
 
-    public JdbcStudentDao(JdbcTemplate jdbcTemplate) {
+    public JdbcStudentDao(JdbcTemplate jdbcTemplate, StudentRowMapper studentRowMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.studentRowMapper = studentRowMapper;
     }
 
     @Override

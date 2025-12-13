@@ -1,12 +1,14 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.CourseRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 
@@ -24,16 +26,18 @@ import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
     scripts = {"/datasets/course_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
+@Import(CourseRowMapper.class)
 class CourseDaoTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
+    @Autowired
+    private CourseRowMapper courseRowMapper;
     private CourseDao courseDao;
 
     @BeforeEach
     void setUp() {
-        courseDao = new JdbcCourseDao(jdbcTemplate);
+        courseDao = new JdbcCourseDao(jdbcTemplate, courseRowMapper);
     }
 
     @Test

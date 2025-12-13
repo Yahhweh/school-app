@@ -2,13 +2,13 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper;
 
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.lang.Nullable;
+import org.springframework.stereotype.Component;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+@Component
 public class StudentRowMapper implements RowMapper<Student> {
-    @Nullable
     @Override
     public Student mapRow(ResultSet rs, int rowNum) throws SQLException {
 
