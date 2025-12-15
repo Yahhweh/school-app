@@ -3,7 +3,6 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.CourseRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Course;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -17,8 +16,8 @@ import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
+import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTableWhere;
 
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -26,19 +25,13 @@ import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
     scripts = {"/datasets/course_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
-@Import(CourseRowMapper.class)
+@Import({JdbcCourseDao.class, CourseRowMapper.class})
 class CourseDaoTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
     @Autowired
-    private CourseRowMapper courseRowMapper;
     private CourseDao courseDao;
-
-    @BeforeEach
-    void setUp() {
-        courseDao = new JdbcCourseDao(jdbcTemplate, courseRowMapper);
-    }
 
     @Test
     void findAll_ReturnsAllCourses_WhenDataExists() {
@@ -60,14 +53,10 @@ class CourseDaoTest {
         int expected = countRowsInTable(jdbcTemplate, "courses");
         assertEquals(expected, courses.size());
 
-        boolean exists = false;
-        for (Course c : courses) {
-            if (c.getName().equals("Physics")) {
-                exists = true;
-                break;
-            }
-        }
-        assertTrue(exists);
+        int count = countRowsInTableWhere(jdbcTemplate, "courses", "course_name = '" + newCourse.getName() + "'");
+        int newCoursesAmount = 1;
+
+        assertThat(count).isEqualTo(newCoursesAmount);
     }
 
     @Test

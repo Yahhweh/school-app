@@ -14,6 +14,7 @@ public class GroupRowMapper implements RowMapper<Group> {
     public Group mapRow(ResultSet rs, int rowNum) throws SQLException {
         Integer groupId = rs.getObject("group_id", Integer.class);
         String groupName = rs.getString("group_name");
+
         return new Group(groupId, groupName);
     }
 }

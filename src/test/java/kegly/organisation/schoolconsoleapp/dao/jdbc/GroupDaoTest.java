@@ -3,7 +3,6 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.GroupRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Group;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -16,8 +15,8 @@ import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
+import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTableWhere;
 
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -25,20 +24,13 @@ import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
     scripts = {"/datasets/group_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
-@Import(JdbcGroupDao.class)
+@Import({JdbcGroupDao.class, GroupRowMapper.class})
 class GroupDaoTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
     @Autowired
-    private GroupRowMapper groupRowMapper;
-    @Autowired
     private GroupDao groupDao;
-
-    @BeforeEach
-    void setUp() {
-        groupDao = new JdbcGroupDao(jdbcTemplate, groupRowMapper);
-    }
 
     @Test
     void findAll_ReturnsAllGroups_WhenDataExists() {
@@ -61,14 +53,10 @@ class GroupDaoTest {
 
         assertEquals(expected, result.size());
 
-        boolean exists = false;
-        for (Group c : result) {
-            if (c.getName().equals("TEST-GROUP")) {
-                exists = true;
-                break;
-            }
-        }
-        assertTrue(exists);
+        int count = countRowsInTableWhere(jdbcTemplate, "courses", "course_name = '" + newGroup.getName() + "'");
+        int newCoursesAmount = 1;
+
+        assertThat(count).isEqualTo(newCoursesAmount);
     }
 
     @Test
