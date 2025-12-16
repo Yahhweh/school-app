@@ -2,9 +2,11 @@ package kegly.organisation.schoolconsoleapp.service;
 
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class CourseGenerator implements DataGenerator {
 
     private static final List<String> subjects = List.of(

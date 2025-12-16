@@ -4,9 +4,11 @@ import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+@Service
 public class StudentsGenerator implements DataGenerator {
 
     private static final List<String> FIRST_NAMES = List.of(

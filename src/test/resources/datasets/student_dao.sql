@@ -3,7 +3,7 @@ VALUES (1, 'Math');
 
 INSERT INTO courses (course_id, course_name,
                      course_description)
-VALUES (50, 'Biology', 'Description');
+VALUES (1, 'Biology', 'Description');
 
 INSERT INTO students (group_id, first_name, last_name)
 VALUES (1, 'Student', 'Student');

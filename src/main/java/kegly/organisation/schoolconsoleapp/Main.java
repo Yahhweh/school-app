@@ -1,42 +1,21 @@
 package kegly.organisation.schoolconsoleapp;
 
-import kegly.organisation.schoolconsoleapp.dao.CourseDao;
-import kegly.organisation.schoolconsoleapp.dao.GroupDao;
-import kegly.organisation.schoolconsoleapp.dao.StudentDao;
-import kegly.organisation.schoolconsoleapp.dao.jdbc.JdbcCourseDao;
-import kegly.organisation.schoolconsoleapp.dao.jdbc.JdbcGroupDao;
-import kegly.organisation.schoolconsoleapp.dao.jdbc.JdbcStudentDao;
-import kegly.organisation.schoolconsoleapp.db.ConnectionProvider;
-import kegly.organisation.schoolconsoleapp.db.SchemaLoader;
 import kegly.organisation.schoolconsoleapp.service.SchoolDataFacade;
 import kegly.organisation.schoolconsoleapp.ui.ConsoleMenu;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import java.sql.Connection;
-
+@SpringBootApplication
 public class Main {
 
     public static void main(String[] args) {
-        try {
-            ConnectionProvider provider = new ConnectionProvider();
+        var context = SpringApplication.run(Main.class, args);
 
-            try (Connection connection = provider.getConnection()) {
-                new SchemaLoader().runScript(connection, "schema.sql");
-            }
+        SchoolDataFacade facade = context.getBean(SchoolDataFacade.class);
 
-            StudentDao studentDao = new JdbcStudentDao(provider);
-            GroupDao groupDao = new JdbcGroupDao(provider);
-            CourseDao courseDao = new JdbcCourseDao(provider);
+        facade.initializeDatabase();
 
-            SchoolDataFacade facade = new SchoolDataFacade(studentDao, groupDao, courseDao);
-
-            facade.initializeDatabase();
-
-            ConsoleMenu ui = new ConsoleMenu(facade);
-            ui.start();
-
-        } catch (Exception e) {
-            System.err.println("Critical application error:");
-            e.printStackTrace();
-        }
+        ConsoleMenu ui = new ConsoleMenu(facade);
+        ui.start();
     }
 }

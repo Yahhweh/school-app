@@ -1,57 +1,72 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper.GroupRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Group;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.sql.SQLException;
 import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
+import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTableWhere;
 
-class GroupDaoTest extends AbstractDaoTest {
+@JdbcTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(
+    scripts = {"/datasets/group_dao.sql"},
+    executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
+)
+@Import({JdbcGroupDao.class, GroupRowMapper.class})
+class GroupDaoTest {
 
-    private static final String SQL_DATA = "datasets/group_dao.sql";
-
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @Autowired
     private GroupDao groupDao;
 
-    @BeforeEach
-    void setUp() {
-        this.groupDao = new JdbcGroupDao(super.connectionProvider);
-    }
-
     @Test
-    void findAll_ReturnsEmptyList_WhenNoGroupsExist() {
+    void findAll_ReturnsAllGroups_WhenDataExists() {
         List<Group> result = groupDao.findAll();
 
-        assertThat(result).isEqualTo(List.of());
+        int expected = countRowsInTable(jdbcTemplate, "groups");
+        assertThat(result.size()).isEqualTo(expected);
     }
 
     @Test
     void save_PersistsGroup_WhenGroupIsNew() {
-        String testGroupName = "TEST-" + System.currentTimeMillis();
+        String testGroupName = "TEST-GROUP";
         Group newGroup = new Group(testGroupName);
-
-        List<Group> expected = List.of(new Group(1, testGroupName));
 
         groupDao.save(newGroup);
 
+        int expected = countRowsInTable(jdbcTemplate, "groups");
+
         List<Group> result = groupDao.findAll();
 
-        assertThat(expected).isEqualTo(result);
-        assertThat(result.get(0).getName()).isInstanceOf(String.class);
+        assertEquals(expected, result.size());
+
+        int count = countRowsInTableWhere(jdbcTemplate, "courses", "course_name = '" + newGroup.getName() + "'");
+        int newCoursesAmount = 1;
+
+        assertThat(count).isEqualTo(newCoursesAmount);
     }
 
     @Test
-    void findWithLessOrEqualStudents_ReturnsMatchingGroups() throws SQLException {
-        initializer.runScript(connectionProvider.getConnection(), SQL_DATA);
-
-        Group expected = new Group(200, "Group B");
+    void findWithLessOrEqualStudents_ReturnsMatchingGroups() {
+        List<Group> expected = List.of(new Group(2, "Group B"),
+            new Group(300, "Science Group"),
+            new Group(100, "Math Group"));
 
         List<Group> result = groupDao.findWithLessOrEqualStudents(1);
 
-        assertThat(result).isEqualTo(List.of(expected));
-
+        assertThat(result).isEqualTo(expected);
     }
 }
