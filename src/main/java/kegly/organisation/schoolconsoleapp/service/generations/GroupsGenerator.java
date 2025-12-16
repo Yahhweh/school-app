@@ -1,7 +1,7 @@
-package kegly.organisation.schoolconsoleapp.service;
+package kegly.organisation.schoolconsoleapp.service.generations;
 
-import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
+import kegly.organisation.schoolconsoleapp.service.implementation.GroupServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.Random;
@@ -11,17 +11,18 @@ public class GroupsGenerator implements DataGenerator {
 
     private final static int ALPHABET_SIZE = 26;
     private final static int RANDOM_NUMBER_LIMIT = 10;
-    private final GroupDao groupDao;
 
-    public GroupsGenerator(GroupDao groupDao) {
-        this.groupDao = groupDao;
+    private final GroupServiceImpl groupServiceImpl;
+
+    public GroupsGenerator(GroupServiceImpl groupServiceImpl) {
+        this.groupServiceImpl = groupServiceImpl;
     }
 
     @Override
     public void generate(int amount) {
         for (int i = 0; i < amount; i++) {
             Group group = new Group(generateGroupName());
-            groupDao.save(group);
+            groupServiceImpl.addGroup(group);
         }
     }
 

@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.service;
+package kegly.organisation.schoolconsoleapp.service.generations;
 
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
