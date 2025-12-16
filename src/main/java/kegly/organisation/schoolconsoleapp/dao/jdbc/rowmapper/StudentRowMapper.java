@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper;
+package kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper;
 
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.springframework.jdbc.core.RowMapper;
@@ -16,7 +16,7 @@ public class StudentRowMapper implements RowMapper<Student> {
         Integer groupId = rs.getObject("group_id", Integer.class);
         String firstName = rs.getString("first_name");
         String lastName = rs.getString("last_name");
-        
+
         return new Student(studentId, groupId, firstName, lastName);
     }
 }

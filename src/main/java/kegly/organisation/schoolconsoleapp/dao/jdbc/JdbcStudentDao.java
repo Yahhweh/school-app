@@ -2,7 +2,7 @@ package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
-import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.StudentRowMapper;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper.StudentRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;

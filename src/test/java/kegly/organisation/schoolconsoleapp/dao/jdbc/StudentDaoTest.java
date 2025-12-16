@@ -1,7 +1,7 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
-import kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper.StudentRowMapper;
+import kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper.StudentRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

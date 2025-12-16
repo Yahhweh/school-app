@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.dao.jdbc.row.mapper;
+package kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper;
 
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import org.springframework.jdbc.core.RowMapper;
