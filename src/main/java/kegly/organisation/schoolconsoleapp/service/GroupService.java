@@ -1,14 +1,30 @@
 package kegly.organisation.schoolconsoleapp.service;
 
+import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-public interface GroupService {
+@Service
+public class GroupService {
 
-    List<Group> findAllGroups();
+    private final GroupDao groupDao;
 
-    void addGroup(Group group);
+    public GroupService(GroupDao groupDao) {
+        this.groupDao = groupDao;
+    }
 
-    List<Group> findGroupsWithLessOrEqualStudents(int count);
+    public List<Group> findAllGroups() {
+        return groupDao.findAll();
+    }
+
+    public void createGroup(Group group) {
+        groupDao.save(group);
+    }
+
+    public List<Group> findGroupsWithLessOrEqualStudents(int count) {
+        return groupDao.findWithLessOrEqualStudents(count);
+    }
+
 }

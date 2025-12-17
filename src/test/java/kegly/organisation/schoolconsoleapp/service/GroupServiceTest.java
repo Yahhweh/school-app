@@ -2,7 +2,6 @@ package kegly.organisation.schoolconsoleapp.service;
 
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
-import kegly.organisation.schoolconsoleapp.service.implementation.GroupServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,7 +14,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest(classes = GroupServiceImpl.class)
+@SpringBootTest(classes = GroupService.class)
 class GroupServiceTest {
 
     @MockitoBean
@@ -48,14 +47,13 @@ class GroupServiceTest {
     }
 
     @Test
-    void addGroup_shouldSaveGroup_whenGroupProvided() {
+    void createGroup_shouldSaveGroup_whenGroupProvided() {
         Group newGroup = getGroupEntity();
 
-        groupService.addGroup(newGroup);
+        groupService.createGroup(newGroup);
 
         verify(groupDao).save(newGroup);
     }
-
 
     private Group getGroupEntity() {
         return new Group(1, "Group A");

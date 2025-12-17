@@ -1,7 +1,7 @@
-package kegly.organisation.schoolconsoleapp.service.generations;
+package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
 import kegly.organisation.schoolconsoleapp.entity.Group;
-import kegly.organisation.schoolconsoleapp.service.implementation.GroupServiceImpl;
+import kegly.organisation.schoolconsoleapp.service.GroupService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -14,7 +14,7 @@ import static org.mockito.Mockito.*;
 public class GroupsGeneratorTest {
 
     @Mock
-    private GroupServiceImpl mockGroupServiceImpl;
+    private GroupService mockGroupService;
     @InjectMocks
     private GroupsGenerator groupsGenerator;
     private static final int groupsAmount = 10;
@@ -24,13 +24,13 @@ public class GroupsGeneratorTest {
 
         groupsGenerator.generate(groupsAmount);
 
-        verify(mockGroupServiceImpl, times(10)).addGroup(any(Group.class));
+        verify(mockGroupService, times(10)).createGroup(any(Group.class));
     }
 
     @Test
     void generate_shouldCreateNothing() {
 
         groupsGenerator.generate(0);
-        verify(mockGroupServiceImpl, times(0)).addGroup(any(Group.class));
+        verify(mockGroupService, times(0)).createGroup(any(Group.class));
     }
 }

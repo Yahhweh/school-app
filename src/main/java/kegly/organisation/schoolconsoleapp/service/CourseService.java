@@ -1,18 +1,35 @@
 package kegly.organisation.schoolconsoleapp.service;
 
+import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface CourseService {
+@Service
+public class CourseService {
 
-    List<Course> getAllCourses();
+    private final CourseDao courseDao;
 
-    void addCourse(Course course);
+    public CourseService(CourseDao courseDao) {
+        this.courseDao = courseDao;
+    }
 
-    List<Course> findGroupsByStudentId(int studentId);
+    public List<Course> findAllCourses() {
+        return courseDao.findAll();
+    }
 
-    Optional<Course> findGroupsByName(String courseName);
+    public void createCourse(Course course) {
+        courseDao.save(course);
+    }
+
+    public List<Course> findGroupsByStudentId(int studentId) {
+        return courseDao.findByStudentId(studentId);
+    }
+
+    public Optional<Course> findGroupsByName(String courseName) {
+        return courseDao.findByName(courseName);
+    }
 }
 

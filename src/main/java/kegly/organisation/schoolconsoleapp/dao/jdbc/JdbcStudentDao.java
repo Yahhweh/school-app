@@ -56,7 +56,7 @@ public class JdbcStudentDao implements StudentDao {
     @Override
     public Optional<Student> findById(int studentId) {
         try {
-            return Optional.ofNullable(jdbcTemplate.queryForObject(FIND_BY_ID_SQL, studentRowMapper));
+            return Optional.ofNullable(jdbcTemplate.queryForObject(FIND_BY_ID_SQL, studentRowMapper, studentId));
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();
         } catch (DataAccessException e) {

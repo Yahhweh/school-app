@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.service.generations;
+package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
 public interface DataGenerator {
 

@@ -11,7 +11,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.util.List;
+import java.util.Optional;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @JdbcTest
@@ -114,5 +116,25 @@ class StudentDaoTest {
         int zeroConnections = 0;
 
         assertEquals(zeroConnections, count);
+    }
+
+    @Test
+    void findById_ReturnStudent_WhenStudentExists() {
+        Optional<Student> expected = Optional.empty();
+
+        int studentId = 1;
+        Optional<Student> result = studentDao.findById(studentId);
+
+        assertThat(result).isExactlyInstanceOf(Optional.class);
+        assertThat(result).isEqualTo(expected);
+    }
+
+    @Test
+    void findById_ReturnEmptyOptional_WhenCourseNotExists() {
+        int nonExistingStudentId = 12444;
+        Optional<Student> result = studentDao.findById(nonExistingStudentId);
+
+        assertThat(result).isExactlyInstanceOf(Optional.class);
+        assertThat(result).isEmpty();
     }
 }

@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.service.generations;
+package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
 import org.springframework.stereotype.Service;
 
@@ -8,6 +8,9 @@ public class SchoolDataFacade {
     private static final int COURSE_AMOUNT = 10;
     private static final int GROUPS_AMOUNT = 10;
     private static final int STUDENT_AMOUNT = 200;
+
+    private static final int MIN_STUDENTS_IN_GROUP = 30;
+    private static final int MAX_STUDENTS_IN_GROUP = 30;
 
     private final CourseGenerator courseGenerator;
     private final GroupsGenerator groupsGenerator;
@@ -32,7 +35,7 @@ public class SchoolDataFacade {
         groupsGenerator.generate(GROUPS_AMOUNT);
         studentsGenerator.generate(STUDENT_AMOUNT);
 
-        studentsGenerator.assignRandomGroups(10, 30);
+        studentsGenerator.assignRandomGroups(MIN_STUDENTS_IN_GROUP, MAX_STUDENTS_IN_GROUP);
 
         studentsToCoursesGenerator.generate(STUDENT_AMOUNT);
 

@@ -1,7 +1,7 @@
-package kegly.organisation.schoolconsoleapp.service.generations;
+package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
 import kegly.organisation.schoolconsoleapp.entity.Course;
-import kegly.organisation.schoolconsoleapp.service.implementation.CourseServiceImpl;
+import kegly.organisation.schoolconsoleapp.service.CourseService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 public class CourseGeneratorTest {
 
     @Mock
-    private CourseServiceImpl mockCourseServiceImpl;
+    private CourseService mockCourseService;
     @InjectMocks
     private CourseGenerator courseGenerator;
     private static final int coursesAmount = 10;
@@ -25,14 +25,14 @@ public class CourseGeneratorTest {
 
         courseGenerator.generate(coursesAmount);
 
-        verify(mockCourseServiceImpl, times(10)).addCourse(any(Course.class));
+        verify(mockCourseService, times(10)).createCourse(any(Course.class));
     }
 
     @Test
     void generate_shouldDoNothing_whenAmountIsZero() {
         courseGenerator.generate(0);
 
-        verify(mockCourseServiceImpl, never()).addCourse(any());
+        verify(mockCourseService, never()).createCourse(any());
     }
 
     @Test

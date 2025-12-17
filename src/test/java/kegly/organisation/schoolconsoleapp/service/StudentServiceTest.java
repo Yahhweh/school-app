@@ -3,7 +3,6 @@ package kegly.organisation.schoolconsoleapp.service;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Student;
-import kegly.organisation.schoolconsoleapp.service.implementation.StudentServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,7 +15,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest(classes = {StudentServiceImpl.class})
+@SpringBootTest(classes = {StudentService.class})
 class StudentServiceTest {
 
     @MockitoBean
@@ -38,7 +37,6 @@ class StudentServiceTest {
 
         assertThat(result).isEqualTo(expected);
     }
-
 
     @Test
     void addStudent_shouldCallDaoClass_WhenStudentProvided() {
@@ -76,6 +74,16 @@ class StudentServiceTest {
         studentService.removeStudentFromCourse(studentId, courseId);
 
         verify(studentDao).removeFromCourse(studentId, courseId);
+    }
+
+    @Test
+    void findAllStudents_FindAllStudents_WhenStudentsExists() {
+        Student student = getStudentEntity();
+
+        when(studentDao.findAll()).thenReturn(List.of(getStudentEntity()));
+
+        assertThat(studentService.findAllStudents()).isEqualTo(List.of(student));
+
     }
 
     private Course getCourseEntity() {

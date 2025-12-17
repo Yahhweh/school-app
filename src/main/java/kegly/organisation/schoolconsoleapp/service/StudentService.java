@@ -1,20 +1,41 @@
 package kegly.organisation.schoolconsoleapp.service;
 
+import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-public interface StudentService {
+@Service
+public class StudentService {
 
-    List<Student> findStudentsByCourseName(String courseName);
+    private final StudentDao studentDao;
 
-    void addStudent(Student student);
+    public StudentService(StudentDao studentDao) {
+        this.studentDao = studentDao;
+    }
 
-    void deleteStudent(int studentId);
+    public List<Student> findStudentsByCourseName(String courseName) {
+        return studentDao.findByCourseName(courseName);
+    }
 
-    void enrollStudentToCourse(int studentId, int courseId);
+    public void addStudent(Student student) {
+        studentDao.save(student);
+    }
 
-    void removeStudentFromCourse(int studentId, int courseId);
+    public void deleteStudent(int studentId) {
+        studentDao.deleteById(studentId);
+    }
 
-    List<Student> findAllStudents();
+    public void enrollStudentToCourse(int studentId, int courseId) {
+        studentDao.addCourseToStudent(studentId, courseId);
+    }
+
+    public void removeStudentFromCourse(int studentId, int courseId) {
+        studentDao.removeFromCourse(studentId, courseId);
+    }
+
+    public List<Student> findAllStudents() {
+        return studentDao.findAll();
+    }
 }

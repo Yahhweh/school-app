@@ -1,7 +1,7 @@
-package kegly.organisation.schoolconsoleapp.service.generations;
+package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
 import kegly.organisation.schoolconsoleapp.entity.Course;
-import kegly.organisation.schoolconsoleapp.service.implementation.CourseServiceImpl;
+import kegly.organisation.schoolconsoleapp.service.CourseService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,16 +22,16 @@ public class CourseGenerator implements DataGenerator {
         "Computer Graphics"
     );
 
-    private final CourseServiceImpl courseServiceImpl;
+    private final CourseService courseService;
 
-    public CourseGenerator(CourseServiceImpl courseServiceImpl) {
-        this.courseServiceImpl = courseServiceImpl;
+    public CourseGenerator(CourseService courseService) {
+        this.courseService = courseService;
     }
 
     @Override
     public void generate(int amount) {
         for (int i = 0; i < amount; i++) {
-            courseServiceImpl.addCourse(new Course(subjects.get(i), generateDescription(subjects.get(i))));
+            courseService.createCourse(new Course(subjects.get(i), generateDescription(subjects.get(i))));
         }
     }
 

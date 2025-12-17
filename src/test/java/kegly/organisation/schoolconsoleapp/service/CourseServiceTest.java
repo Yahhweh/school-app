@@ -2,7 +2,6 @@ package kegly.organisation.schoolconsoleapp.service;
 
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
-import kegly.organisation.schoolconsoleapp.service.implementation.CourseServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,7 +14,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest(classes = CourseServiceImpl.class)
+@SpringBootTest(classes = CourseService.class)
 class CourseServiceTest {
 
     @MockitoBean
@@ -30,14 +29,14 @@ class CourseServiceTest {
 
         when(courseDao.findAll()).thenReturn(List.of(course));
 
-        assertThat(courseService.getAllCourses()).isEqualTo(List.of(course));
+        assertThat(courseService.findAllCourses()).isEqualTo(List.of(course));
     }
 
     @Test
-    void addCourse_shouldSaveCourse_whenCourseProvided() {
+    void createCourse_shouldSaveCourse_whenCourseProvided() {
         Course course = getCourseEntity();
 
-        courseService.addCourse(course);
+        courseService.createCourse(course);
 
         verify(courseDao).save(course);
     }
