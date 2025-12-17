@@ -5,10 +5,12 @@ import kegly.organisation.schoolconsoleapp.entity.Student;
 import kegly.organisation.schoolconsoleapp.service.CourseService;
 import kegly.organisation.schoolconsoleapp.service.GroupService;
 import kegly.organisation.schoolconsoleapp.service.StudentService;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Scanner;
 
+@Component
 public class ConsoleMenu {
 
     private final StudentService studentService;
