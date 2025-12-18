@@ -76,12 +76,12 @@ class CourseDaoTest {
 
     @Test
     void findByName_ReturnCourse_WhenCourseExists() {
-        Optional<Course> expected = Optional.of(new Course(10, "Math", "Algebra and Geometry"));
+        Course expected = new Course(10, "Math", "Algebra and Geometry");
 
         Optional<Course> result = courseDao.findByName("Math");
 
-        assertThat(result).isExactlyInstanceOf(Optional.class);
-        assertThat(result).isEqualTo(expected);
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualTo(expected);
     }
 
     @Test

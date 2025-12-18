@@ -8,6 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.DefaultApplicationArguments;
 
 import static org.mockito.Mockito.verify;
 
@@ -16,13 +17,12 @@ class FacadeRunnerTest {
 
     @Mock
     private SchoolDataFacade schoolDataFacade;
-    @Mock
-    private ApplicationArguments applicationArguments;
     @InjectMocks
     private FacadeRunner facadeRunner;
 
     @Test
     void run_callSchoolDataFacadeMethod_WhenCalling() {
+        ApplicationArguments applicationArguments = new DefaultApplicationArguments();
         facadeRunner.run(applicationArguments);
         verify(schoolDataFacade).initializeDatabase();
     }

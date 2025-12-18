@@ -9,7 +9,7 @@ public class SchoolDataFacade {
     private static final int GROUPS_AMOUNT = 10;
     private static final int STUDENT_AMOUNT = 200;
 
-    private static final int MIN_STUDENTS_IN_GROUP = 30;
+    private static final int MIN_STUDENTS_IN_GROUP = 10;
     private static final int MAX_STUDENTS_IN_GROUP = 30;
 
     private final CourseGenerator courseGenerator;
