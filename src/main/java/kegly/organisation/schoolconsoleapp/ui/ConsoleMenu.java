@@ -2,18 +2,29 @@ package kegly.organisation.schoolconsoleapp.ui;
 
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
-import kegly.organisation.schoolconsoleapp.service.SchoolDataFacade;
+import kegly.organisation.schoolconsoleapp.service.CourseService;
+import kegly.organisation.schoolconsoleapp.service.GroupService;
+import kegly.organisation.schoolconsoleapp.service.StudentService;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Scanner;
 
+@Component
 public class ConsoleMenu {
 
-    private final SchoolDataFacade dataFactory;
+    private final StudentService studentService;
+    private final CourseService courseService;
+    private final GroupService groupService;
+
     private final Scanner scanner;
 
-    public ConsoleMenu(SchoolDataFacade dataFactory) {
-        this.dataFactory = dataFactory;
+    public ConsoleMenu(StudentService studentService,
+                       CourseService courseService,
+                       GroupService groupService) {
+        this.studentService = studentService;
+        this.courseService = courseService;
+        this.groupService = groupService;
         this.scanner = new Scanner(System.in);
     }
 
@@ -56,7 +67,7 @@ public class ConsoleMenu {
     private void handleFindGroups() {
         System.out.print("Enter max student count: ");
         int count = readInt();
-        List<Group> groups = dataFactory.findGroupsWithLessOrEqualStudents(count);
+        List<Group> groups = groupService.findGroupsWithLessOrEqualStudents(count);
 
         if (groups.isEmpty()) {
             System.out.println("No groups found.");
@@ -70,7 +81,7 @@ public class ConsoleMenu {
     private void handleFindStudentsByCourse() {
         System.out.print("Enter course name (e.g. Mathematics): ");
         String courseName = scanner.nextLine();
-        List<Student> students = dataFactory.findByCourseName(courseName);
+        List<Student> students = studentService.findStudentsByCourseName(courseName);
 
         if (students.isEmpty()) {
             System.out.println("No students found for this course.");
@@ -87,14 +98,14 @@ public class ConsoleMenu {
         String firstName = scanner.nextLine();
         System.out.print("Enter last name: ");
         String lastName = scanner.nextLine();
-        dataFactory.addNewStudent(firstName, lastName, null);
+        studentService.addStudent(new Student(firstName, lastName));
         System.out.println("Student added successfully.");
     }
 
     private void handleDeleteStudent() {
         System.out.print("Enter student ID to delete: ");
         int id = readInt();
-        dataFactory.deleteStudentById(id);
+        studentService.deleteStudent(id);
         System.out.println("Operation completed.");
     }
 
@@ -105,7 +116,7 @@ public class ConsoleMenu {
         int courseId = readInt();
 
         try {
-            dataFactory.addStudentToCourse(studentId, courseId);
+            studentService.enrollStudentToCourse(studentId, courseId);
             System.out.println("Student added to course.");
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
@@ -118,7 +129,7 @@ public class ConsoleMenu {
         System.out.print("Enter course ID: ");
         int courseId = readInt();
 
-        dataFactory.removeStudentFromCourse(studentId, courseId);
+        studentService.removeStudentFromCourse(studentId, courseId);
         System.out.println("Operation completed.");
     }
 

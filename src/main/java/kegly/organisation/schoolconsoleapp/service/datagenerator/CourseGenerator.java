@@ -1,7 +1,7 @@
-package kegly.organisation.schoolconsoleapp.service;
+package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
-import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import kegly.organisation.schoolconsoleapp.service.CourseService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,16 +21,17 @@ public class CourseGenerator implements DataGenerator {
         "English Language",
         "Computer Graphics"
     );
-    private CourseDao courseDao;
 
-    public CourseGenerator(CourseDao courseDao) {
-        this.courseDao = courseDao;
+    private final CourseService courseService;
+
+    public CourseGenerator(CourseService courseService) {
+        this.courseService = courseService;
     }
 
     @Override
     public void generate(int amount) {
         for (int i = 0; i < amount; i++) {
-            courseDao.save(new Course(subjects.get(i), generateDescription(subjects.get(i))));
+            courseService.createCourse(new Course(subjects.get(i), generateDescription(subjects.get(i))));
         }
     }
 

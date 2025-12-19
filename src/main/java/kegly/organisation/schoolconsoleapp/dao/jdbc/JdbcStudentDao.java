@@ -5,6 +5,7 @@ import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper.StudentRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.PreparedStatement;
 import java.sql.Types;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class JdbcStudentDao implements StudentDao {
@@ -21,6 +23,7 @@ public class JdbcStudentDao implements StudentDao {
     private static final String FIND_ALL_SQL = "SELECT * FROM students";
     private static final String UPDATE_SQL = "UPDATE students SET group_id = ?, first_name = ?, last_name = ? WHERE student_id = ?";
     private static final String DELETE_BY_ID_SQL = "DELETE FROM students WHERE student_id = ?";
+    private static final String FIND_BY_ID_SQL = "SELECT * FROM students WHERE student_id =?";
 
     private static final String REMOVE_FROM_COURSE_SQL = "DELETE FROM student_courses WHERE student_id = ? AND course_id = ?";
     private static final String ADD_COURSE_TO_STUDENT_SQL = "INSERT INTO student_courses(student_id, course_id) VALUES(?, ?) ON CONFLICT(student_id, course_id) DO NOTHING";
@@ -47,6 +50,17 @@ public class JdbcStudentDao implements StudentDao {
             jdbcTemplate.update(UPDATE_SQL, student.getGroupId(), student.getFirstName(), student.getLastName(), student.getId());
         } catch (DataAccessException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Optional<Student> findById(int studentId) {
+        try {
+            return Optional.ofNullable(jdbcTemplate.queryForObject(FIND_BY_ID_SQL, studentRowMapper, studentId));
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
         }
     }
 

@@ -13,6 +13,7 @@ import org.springframework.test.context.jdbc.Sql;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -71,5 +72,23 @@ class CourseDaoTest {
         result.sort(Comparator.comparing(Course::getName));
 
         assertThat(expectedResult).isEqualTo(result);
+    }
+
+    @Test
+    void findByName_ReturnCourse_WhenCourseExists() {
+        Course expected = new Course(10, "Math", "Algebra and Geometry");
+
+        Optional<Course> result = courseDao.findByName("Math");
+
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualTo(expected);
+    }
+
+    @Test
+    void findByName_ReturnEmptyOptional_WhenCourseNotExists() {
+        Optional<Course> result = courseDao.findByName("Physics");
+
+        assertThat(result).isExactlyInstanceOf(Optional.class);
+        assertThat(result).isEmpty();
     }
 }

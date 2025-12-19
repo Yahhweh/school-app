@@ -3,6 +3,7 @@ package kegly.organisation.schoolconsoleapp.dao;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface StudentDao {
     void save(Student student);
@@ -18,4 +19,6 @@ public interface StudentDao {
     List<Student> findByCourseName(String courseName);
 
     void update(Student student);
+
+    Optional<Student> findById(int studentId);
 }

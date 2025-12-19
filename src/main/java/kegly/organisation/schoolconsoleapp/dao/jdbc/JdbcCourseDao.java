@@ -5,6 +5,7 @@ import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper.CourseRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class JdbcCourseDao implements CourseDao {
@@ -25,6 +27,7 @@ public class JdbcCourseDao implements CourseDao {
 
     private final static String FIND_SQL = "SELECT * FROM courses";
     private final static String SAVE_SQL = "INSERT INTO courses(course_name, course_description) VALUES (?, ?)";
+    private final static String FIND_BY_NAME_SQL = "SELECT * FROM courses WHERE course_name = ?";
 
     private final JdbcTemplate jdbcTemplate;
     private final CourseRowMapper courseRowMapper;
@@ -65,6 +68,18 @@ public class JdbcCourseDao implements CourseDao {
     public List<Course> findByStudentId(int studentId) {
         try {
             return jdbcTemplate.query(FIND_COURSES_BY_STUDENT_ID_SQL, courseRowMapper, studentId);
+        } catch (DataAccessException e) {
+            throw new DaoException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Optional<Course> findByName(String courseName) {
+        try {
+            Course course = jdbcTemplate.queryForObject(FIND_BY_NAME_SQL, courseRowMapper, courseName);
+            return Optional.ofNullable(course);
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
         } catch (DataAccessException e) {
             throw new DaoException(e.getMessage());
         }
