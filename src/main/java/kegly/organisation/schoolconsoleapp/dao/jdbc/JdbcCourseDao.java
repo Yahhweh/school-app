@@ -42,7 +42,7 @@ public class JdbcCourseDao implements CourseDao {
         try {
             return jdbcTemplate.query(FIND_SQL, courseRowMapper);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find all courses ", e);
         }
     }
 
@@ -58,9 +58,11 @@ public class JdbcCourseDao implements CourseDao {
                 return preparedStatement;
             }, keyHolder);
 
-            course.setId(keyHolder.getKey().intValue());
+            if (keyHolder.getKey() != null) {
+                course.setId(keyHolder.getKey().intValue());
+            }
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to save course: " + course.getName(), e);
         }
     }
 
@@ -69,7 +71,7 @@ public class JdbcCourseDao implements CourseDao {
         try {
             return jdbcTemplate.query(FIND_COURSES_BY_STUDENT_ID_SQL, courseRowMapper, studentId);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find courses with student id: " + studentId, e);
         }
     }
 
@@ -81,7 +83,7 @@ public class JdbcCourseDao implements CourseDao {
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find course by name:" + courseName, e);
         }
     }
 }

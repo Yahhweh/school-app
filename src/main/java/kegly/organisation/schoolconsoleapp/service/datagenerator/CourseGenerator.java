@@ -2,11 +2,13 @@ package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.service.CourseService;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Log4j2
 public class CourseGenerator implements DataGenerator {
 
     private static final List<String> subjects = List.of(
@@ -30,6 +32,7 @@ public class CourseGenerator implements DataGenerator {
 
     @Override
     public void generate(int amount) {
+        log.info("Generating courses...");
         for (int i = 0; i < amount; i++) {
             courseService.createCourse(new Course(subjects.get(i), generateDescription(subjects.get(i))));
         }

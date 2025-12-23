@@ -49,7 +49,7 @@ public class JdbcStudentDao implements StudentDao {
         try {
             jdbcTemplate.update(UPDATE_SQL, student.getGroupId(), student.getFirstName(), student.getLastName(), student.getId());
         } catch (DataAccessException e) {
-            throw new RuntimeException(e);
+            throw new DaoException("Failed to update student: " + student.getFirstName() + " " + student.getLastName(), e);
         }
     }
 
@@ -60,13 +60,12 @@ public class JdbcStudentDao implements StudentDao {
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find student by id:" + studentId, e);
         }
     }
 
     @Override
     public void save(Student student) {
-
         try {
             KeyHolder keyHolder = new GeneratedKeyHolder();
             jdbcTemplate.update(connection -> {
@@ -76,12 +75,12 @@ public class JdbcStudentDao implements StudentDao {
                 ps.setString(3, student.getLastName());
                 return ps;
             }, keyHolder);
-
             if (keyHolder.getKey() != null) {
                 student.setId(keyHolder.getKey().intValue());
             }
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to save student: "
+                + student.getFirstName() + " " + student.getLastName(), e);
         }
     }
 
@@ -90,7 +89,7 @@ public class JdbcStudentDao implements StudentDao {
         try {
             return jdbcTemplate.query(FIND_ALL_SQL, studentRowMapper);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find all students ", e);
         }
     }
 
@@ -99,7 +98,8 @@ public class JdbcStudentDao implements StudentDao {
         try {
             jdbcTemplate.update(ADD_COURSE_TO_STUDENT_SQL, studentId, courseId);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to add course to student, student id: " + studentId
+                + " course id: " + courseId, e);
         }
     }
 
@@ -107,7 +107,7 @@ public class JdbcStudentDao implements StudentDao {
         try {
             jdbcTemplate.update(DELETE_BY_ID_SQL, studentId);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to delete student with id: " + studentId, e);
         }
     }
 
@@ -117,7 +117,8 @@ public class JdbcStudentDao implements StudentDao {
         try {
             jdbcTemplate.update(REMOVE_FROM_COURSE_SQL, studentId, courseId);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to remove student from course, student id: " +
+                studentId + "course id: " + courseId, e);
         }
     }
 
@@ -126,7 +127,7 @@ public class JdbcStudentDao implements StudentDao {
         try {
             return jdbcTemplate.query(FIND_BY_COURSE_NAME_SQL, studentRowMapper, courseName);
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find students by course with name: " + courseName, e);
         }
     }
 }
