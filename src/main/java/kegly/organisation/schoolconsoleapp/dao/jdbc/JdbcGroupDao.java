@@ -43,7 +43,7 @@ public class JdbcGroupDao implements GroupDao {
                 .query(FIND_ALL_SQL, groupRowMapper);
 
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to find all groups", e);
         }
     }
 
@@ -57,14 +57,22 @@ public class JdbcGroupDao implements GroupDao {
                 preparedStatement.setString(1, group.getName());
                 return preparedStatement;
             }, keyHolder);
+
+            if (keyHolder.getKey() != null) {
+                group.setId(keyHolder.getKey().intValue());
+            }
         } catch (DataAccessException e) {
-            throw new DaoException(e.getMessage());
+            throw new DaoException("Failed to save group: " + group.getName(), e);
         }
     }
 
     @Override
     public List<Group> findWithLessOrEqualStudents(int count) {
-        return jdbcTemplate.query(
-            FIND_WITH_LESS_OR_EQUAL_STUDENTS_SQL, groupRowMapper, count);
+        try {
+            return jdbcTemplate.query(
+                FIND_WITH_LESS_OR_EQUAL_STUDENTS_SQL, groupRowMapper, count);
+        } catch (DataAccessException e) {
+            throw new DaoException("Failed to find groups with <= count: " + count + " students", e);
+        }
     }
 }

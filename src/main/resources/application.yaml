@@ -16,3 +16,5 @@ course:
     generator:
         min-courses: 1
         max-courses: 3
+
+

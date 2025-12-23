@@ -4,6 +4,7 @@ import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
+@Log4j2
 public class StudentsToCoursesGenerator implements DataGenerator {
 
     private final StudentDao studentDao;
@@ -34,11 +36,12 @@ public class StudentsToCoursesGenerator implements DataGenerator {
 
     @Override
     public void generate(int amount) {
+        log.info("Generating students to courses...");
         List<Student> students = studentDao.findAll();
         List<Course> allCourses = courseDao.findAll();
 
         if (students.isEmpty() || allCourses.isEmpty()) {
-            System.out.println("Seeding aborted: No students or courses found in database.");
+            log.warn("Seeding aborted: No students or courses found in database.");
             return;
         }
 

@@ -2,11 +2,13 @@ package kegly.organisation.schoolconsoleapp.service;
 
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Log4j2
 public class GroupService {
 
     private final GroupDao groupDao;
@@ -16,15 +18,20 @@ public class GroupService {
     }
 
     public List<Group> findAllGroups() {
-        return groupDao.findAll();
+        List<Group> groups = groupDao.findAll();
+        log.debug("Found {} groups in db", groups.size());
+        return groups;
     }
 
     public void createGroup(Group group) {
         groupDao.save(group);
+        log.info("Group saved successfully. Name: {}", group.getName());
     }
 
     public List<Group> findGroupsWithLessOrEqualStudents(int count) {
-        return groupDao.findWithLessOrEqualStudents(count);
+        List<Group> groups = groupDao.findWithLessOrEqualStudents(count);
+        log.debug("Found {} groups in db with student count <= {}", groups.size(), count);
+        return groups;
     }
 
 }

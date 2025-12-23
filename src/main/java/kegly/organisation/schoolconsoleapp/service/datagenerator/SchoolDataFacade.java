@@ -1,8 +1,11 @@
 package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
+import kegly.organisation.schoolconsoleapp.service.StudentService;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 @Service
+@Log4j2
 public class SchoolDataFacade {
 
     private static final int COURSE_AMOUNT = 10;
@@ -16,20 +19,27 @@ public class SchoolDataFacade {
     private final GroupsGenerator groupsGenerator;
     private final StudentsGenerator studentsGenerator;
     private final StudentsToCoursesGenerator studentsToCoursesGenerator;
+    private final StudentService studentService;
 
     public SchoolDataFacade(CourseGenerator courseGenerator,
                             GroupsGenerator groupsGenerator,
                             StudentsGenerator studentsGenerator,
-                            StudentsToCoursesGenerator studentsToCoursesGenerator) {
+                            StudentsToCoursesGenerator studentsToCoursesGenerator,
+                            StudentService studentService) {
         this.courseGenerator = courseGenerator;
         this.groupsGenerator = groupsGenerator;
         this.studentsGenerator = studentsGenerator;
         this.studentsToCoursesGenerator = studentsToCoursesGenerator;
+        this.studentService = studentService;
     }
 
     public void initializeDatabase() {
-        System.out.println("Initializing database schema");
-        System.out.println("Generating data");
+        if (!studentService.findAllStudents().isEmpty()) {
+            log.info("Database already has data. Skipping initialization part...");
+            return;
+        }
+
+        log.info("Generating data");
 
         courseGenerator.generate(COURSE_AMOUNT);
         groupsGenerator.generate(GROUPS_AMOUNT);
@@ -39,6 +49,6 @@ public class SchoolDataFacade {
 
         studentsToCoursesGenerator.generate(STUDENT_AMOUNT);
 
-        System.out.println("Data initialization completed.\n");
+        log.info("Data initialization completed.");
     }
 }
