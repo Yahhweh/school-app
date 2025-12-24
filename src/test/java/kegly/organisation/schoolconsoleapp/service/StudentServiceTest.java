@@ -27,7 +27,7 @@ class StudentServiceTest {
     @Test
     void findStudentsByCourseName_shouldReturnStudent_WhenCourseNameExists() {
         Course newCourse = getCourseEntity();
-        List<Student> expected = Collections.singletonList(new Student(1, 1, "John", "Doe"));
+        List<Student> expected = Collections.singletonList(new Student(1, "John", "Doe"));
 
         when(studentDao.findByCourseName(newCourse.getName())).thenReturn(expected);
 

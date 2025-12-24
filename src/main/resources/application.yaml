@@ -3,6 +3,9 @@ spring:
         url: jdbc:postgresql://localhost:5433/school-db
         username: postgres
         password: 22305
+    jpa:
+        hibernate:
+            ddl-auto: none
 
     flyway:
         enabled: true
@@ -16,5 +19,3 @@ course:
     generator:
         min-courses: 1
         max-courses: 3
-
-

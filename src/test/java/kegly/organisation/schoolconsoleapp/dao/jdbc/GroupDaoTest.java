@@ -1,12 +1,15 @@
 package kegly.organisation.schoolconsoleapp.dao.jdbc;
 
+import jakarta.persistence.EntityManager;
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
-import kegly.organisation.schoolconsoleapp.dao.jdbc.rowmapper.GroupRowMapper;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
@@ -18,17 +21,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTable;
 import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTableWhere;
 
-@JdbcTest
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
+    classes = JPAGroupDao.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
     scripts = {"/datasets/group_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
-@Import({JdbcGroupDao.class, GroupRowMapper.class})
 class GroupDaoTest {
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private EntityManager entityManager;
     @Autowired
     private GroupDao groupDao;
 
@@ -36,7 +39,9 @@ class GroupDaoTest {
     void findAll_ReturnsAllGroups_WhenDataExists() {
         List<Group> result = groupDao.findAll();
 
-        int expected = countRowsInTable(jdbcTemplate, "groups");
+        int expected = entityManager.createQuery("SELECT COUNT(c) FROM Group c", Long.class)
+            .getSingleResult()
+            .intValue();
         assertThat(result.size()).isEqualTo(expected);
     }
 
@@ -47,23 +52,24 @@ class GroupDaoTest {
 
         groupDao.save(newGroup);
 
-        int expected = countRowsInTable(jdbcTemplate, "groups");
+        Long expected = entityManager.createQuery("SELECT COUNT(g) FROM Group g", Long.class)
+            .getSingleResult();
 
         List<Group> result = groupDao.findAll();
 
-        assertEquals(expected, result.size());
+        assertThat(result.size()).isEqualTo(expected.intValue());
 
-        int count = countRowsInTableWhere(jdbcTemplate, "courses", "course_name = '" + newGroup.getName() + "'");
-        int newCoursesAmount = 1;
+        Long countSpecific = entityManager.createQuery(
+                "SELECT COUNT(g) FROM Group g WHERE g.name = :name", Long.class)
+            .setParameter("name", testGroupName)
+            .getSingleResult();
 
-        assertThat(count).isEqualTo(newCoursesAmount);
+        assertThat(countSpecific).isEqualTo(1L);
     }
 
     @Test
     void findWithLessOrEqualStudents_ReturnsMatchingGroups() {
-        List<Group> expected = List.of(new Group(2, "Group B"),
-            new Group(300, "Science Group"),
-            new Group(100, "Math Group"));
+        List<Group> expected = List.of(new Group(2, "Group B"));
 
         List<Group> result = groupDao.findWithLessOrEqualStudents(1);
 

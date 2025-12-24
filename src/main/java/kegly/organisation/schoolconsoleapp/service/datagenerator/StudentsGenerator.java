@@ -43,7 +43,7 @@ public class StudentsGenerator implements DataGenerator {
             String firstName = FIRST_NAMES.get(random.nextInt(FIRST_NAMES.size()));
             String lastName = LAST_NAMES.get(random.nextInt(LAST_NAMES.size()));
 
-            studentDao.save(new Student(null, null, firstName, lastName));
+            studentDao.save(new Student(null, firstName, lastName));
         }
     }
 
