@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.dao.jdbc;
+package kegly.organisation.schoolconsoleapp.dao.jpa;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -8,7 +8,6 @@ import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.springframework.dao.DataAccessException;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

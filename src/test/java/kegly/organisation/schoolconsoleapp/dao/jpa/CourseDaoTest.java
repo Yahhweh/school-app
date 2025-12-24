@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.dao.jdbc;
+package kegly.organisation.schoolconsoleapp.dao.jpa;
 
 import jakarta.persistence.EntityManager;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
