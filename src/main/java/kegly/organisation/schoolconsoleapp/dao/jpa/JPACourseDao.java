@@ -1,8 +1,6 @@
 package kegly.organisation.schoolconsoleapp.dao.jpa;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
-import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
@@ -16,15 +14,6 @@ import java.util.Optional;
 @Repository
 public class JPACourseDao implements CourseDao {
 
-    private static final String FIND_COURSES_BY_STUDENT_ID_SQL = """
-         SELECT c FROM Student s\s
-         JOIN  s.studentCourse c\s
-         WHERE s.id = : studentId\s
-        \s""";
-
-    private final static String FIND_SQL = "SELECT c FROM Course c ";
-    private final static String FIND_BY_NAME_SQL = "SELECT c FROM Course c WHERE c.name = :courseName";
-
     @PersistenceContext
     private final EntityManager entityManager;
 
@@ -35,8 +24,9 @@ public class JPACourseDao implements CourseDao {
     @Override
     public List<Course> findAll() {
         try {
-            return entityManager.createQuery(FIND_SQL, Course.class)
+            return entityManager.createNamedQuery("JPACourseDao.findAll", Course.class)
                 .getResultList();
+
         } catch (DataAccessException e) {
             throw new DaoException("Failed to find all courses ", e);
         }
@@ -55,7 +45,7 @@ public class JPACourseDao implements CourseDao {
     @Override
     public List<Course> findByStudentId(int studentId) {
         try {
-            return entityManager.createQuery(FIND_COURSES_BY_STUDENT_ID_SQL, Course.class)
+            return entityManager.createNamedQuery("JPACourseDao.findByStudentId", Course.class)
                 .setParameter("studentId", studentId)
                 .getResultList();
         } catch (DataAccessException e) {
@@ -66,7 +56,7 @@ public class JPACourseDao implements CourseDao {
     @Override
     public Optional<Course> findByName(String courseName) {
         try {
-            Course course = entityManager.createQuery(FIND_BY_NAME_SQL, Course.class)
+            Course course = entityManager.createNamedQuery("JPACourseDao.findByName", Course.class)
                 .setParameter("courseName", courseName)
                 .getSingleResult();
             return Optional.ofNullable(course);

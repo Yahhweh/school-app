@@ -3,7 +3,10 @@ package kegly.organisation.schoolconsoleapp.service.datagenerator;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import kegly.organisation.schoolconsoleapp.service.CourseService;
+import kegly.organisation.schoolconsoleapp.service.StudentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,9 +28,9 @@ import static org.mockito.Mockito.*;
 class StudentsGeneratorToCoursesTest {
 
     @Mock
-    private StudentDao mockStudentDao;
+    private StudentService mockStudentService;
     @Mock
-    private CourseDao mockCourseDao;
+    private CourseService mockCourseService;
     private StudentsToCoursesGenerator studentsToCoursesGenerator;
 
     private static final int STUDENTS_AMOUNT = 200;
@@ -39,8 +42,8 @@ class StudentsGeneratorToCoursesTest {
     void setup() {
 
         studentsToCoursesGenerator = new StudentsToCoursesGenerator(
-            mockStudentDao,
-            mockCourseDao,
+            mockStudentService,
+            mockCourseService,
             MIN_COURSES,
             MAX_COURSES
         );
@@ -51,15 +54,15 @@ class StudentsGeneratorToCoursesTest {
         List<Student> mockStudents = createMockStudents(STUDENTS_AMOUNT);
         List<Course> mockCourses = createMockCourses(COURSES_AMOUNT);
 
-        when(mockStudentDao.findAll()).thenReturn(mockStudents);
-        when(mockCourseDao.findAll()).thenReturn(mockCourses);
+        when(mockStudentService.findAllStudents()).thenReturn(mockStudents);
+        when(mockCourseService.findAllCourses()).thenReturn(mockCourses);
 
         studentsToCoursesGenerator.generate(STUDENTS_AMOUNT);
-        verify(mockStudentDao, atLeast(STUDENTS_AMOUNT * MIN_COURSES))
-            .addCourseToStudent(anyInt(), anyInt());
+        verify(mockStudentService, atLeast(STUDENTS_AMOUNT * MIN_COURSES))
+            .enrollStudentToCourse(anyInt(), anyInt());
 
-        verify(mockStudentDao, atMost(STUDENTS_AMOUNT * MAX_COURSES))
-            .addCourseToStudent(anyInt(), anyInt());
+        verify(mockStudentService, atMost(STUDENTS_AMOUNT * MAX_COURSES))
+            .enrollStudentToCourse(anyInt(), anyInt());
     }
 
     @Test
@@ -70,13 +73,13 @@ class StudentsGeneratorToCoursesTest {
         List<Student> students = createRealStudents(totalStudentsInDb);
         List<Course> courses = createRealCourses(COURSES_AMOUNT);
 
-        when(mockStudentDao.findAll()).thenReturn(students);
-        when(mockCourseDao.findAll()).thenReturn(courses);
+        when(mockStudentService.findAllStudents()).thenReturn(students);
+        when(mockCourseService.findAllCourses()).thenReturn(courses);
 
         studentsToCoursesGenerator.generate(requestedGenerationAmount);
 
         ArgumentCaptor<Integer> studentIdCaptor = ArgumentCaptor.forClass(Integer.class);
-        verify(mockStudentDao, atLeastOnce()).addCourseToStudent(studentIdCaptor.capture(), anyInt());
+        verify(mockStudentService, atLeastOnce()).enrollStudentToCourse(studentIdCaptor.capture(), anyInt());
 
         long uniqueStudentsProcessed = studentIdCaptor.getAllValues().stream()
             .distinct()
@@ -87,28 +90,28 @@ class StudentsGeneratorToCoursesTest {
 
     @Test
     void generate_doesNothing_whenNoCourses() {
-        when(mockStudentDao.findAll()).thenReturn(createRealStudents(5));
-        when(mockCourseDao.findAll()).thenReturn(Collections.emptyList());
+        when(mockStudentService.findAllStudents()).thenReturn(createRealStudents(5));
+        when(mockCourseService.findAllCourses()).thenReturn(Collections.emptyList());
 
         studentsToCoursesGenerator.generate(10);
 
-        verify(mockStudentDao, never()).addCourseToStudent(anyInt(), anyInt());
+        verify(mockStudentService, never()).enrollStudentToCourse(anyInt(), anyInt());
     }
 
     @Test
     void generate_doesNothing_whenNoStudents() {
-        when(mockStudentDao.findAll()).thenReturn(Collections.emptyList());
-        when(mockCourseDao.findAll()).thenReturn(createRealCourses(5));
+        when(mockStudentService.findAllStudents()).thenReturn(Collections.emptyList());
+        when(mockCourseService.findAllCourses()).thenReturn(createRealCourses(5));
 
         studentsToCoursesGenerator.generate(10);
 
-        verify(mockStudentDao, never()).addCourseToStudent(anyInt(), anyInt());
+        verify(mockStudentService, never()).enrollStudentToCourse(anyInt(), anyInt());
     }
 
     private List<Student> createRealStudents(int count) {
         return IntStream.rangeClosed(1, count)
             .mapToObj(i -> {
-                Student s = new Student(1, "Student", "Number" + i);
+                Student s = new Student(new Group(1, "Group11"), "Student", "Number" + i);
                 s.setId(i);
                 return s;
             })

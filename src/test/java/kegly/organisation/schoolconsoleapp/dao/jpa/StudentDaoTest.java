@@ -1,6 +1,8 @@
 package kegly.organisation.schoolconsoleapp.dao.jpa;
 
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
+import kegly.organisation.schoolconsoleapp.entity.Course;
+import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
     classes = JPAStudentDao.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
-    scripts = {"/datasets/student_dao.sql"},
+    scripts = {"/datasets/student_dao.sql" },
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
 class StudentDaoTest {
@@ -39,7 +41,9 @@ class StudentDaoTest {
         List<Student> initialStudents = studentDao.findAll();
         int initialSize = initialStudents.size();
 
-        Student newStudent = new Student(1, "John", "Doe");
+        Group newGroup = new Group(1, "someGroup");
+
+        Student newStudent = new Student(newGroup, "John", "Doe");
 
         studentDao.save(newStudent);
 
@@ -58,7 +62,9 @@ class StudentDaoTest {
 
     @Test
     void update_UpdatesStudentData_WhenStudentExists() {
-        Student student = new Student(1, "Tom", "Hanks");
+        Group newGroup = new Group(1, "someGroup");
+
+        Student student = new Student(newGroup, "Tom", "Hanks");
         studentDao.save(student);
 
         student.setFirstName("Thomas");
@@ -75,12 +81,14 @@ class StudentDaoTest {
 
     @Test
     void deleteById_RemovesStudent_WhenStudentIdExists() {
-        Student student = new Student(1, "Tom", "Hanks");
+        Group newGroup = new Group(1, "someGroup");
+
+        Student student = new Student(newGroup, "Tom", "Hanks");
         studentDao.save(student);
 
         int sizeBefore = studentDao.findAll().size();
 
-        studentDao.deleteById(student.getId());
+        studentDao.delete(student);
 
         int sizeAfter = studentDao.findAll().size();
 
@@ -89,33 +97,20 @@ class StudentDaoTest {
 
     @Test
     void addCourseToStudent_AddsAssociation_WhenStudentNotEnrolled() {
-        Student student = new Student(1, "Tom", "Hanks");
+        Group newGroup = new Group(1, "someGroup");
+
+        Student student = new Student(newGroup, "Tom", "Hanks");
         studentDao.save(student);
         int studentId = student.getId();
 
-        studentDao.addCourseToStudent(studentId, 1);
+
+        Course course = studentDao.findCourseById(1);
+
+        student.getStudentCourse().add(course);
 
         long count = studentDao.findByCourseName("Biology").stream()
             .filter(s -> s.getId() == studentId).count();
         assertEquals(1, count);
-    }
-
-    @Sql("/datasets/student_dao.sql")
-    @Test
-    void removeFromCourse_RemovesAssociation_WhenStudentIsEnrolledInCourse() {
-        int studentId = 1;
-
-        studentDao.addCourseToStudent(studentId, 1);
-
-        studentDao.removeFromCourse(studentId, 1);
-
-        long count = studentDao.findByCourseName("Biology").stream()
-            .filter(s -> s.getId() == studentId)
-            .count();
-
-        int zeroConnections = 0;
-
-        assertEquals(zeroConnections, count);
     }
 
     @Test

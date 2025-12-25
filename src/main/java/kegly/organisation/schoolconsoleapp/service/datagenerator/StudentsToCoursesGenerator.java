@@ -4,6 +4,8 @@ import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import kegly.organisation.schoolconsoleapp.service.CourseService;
+import kegly.organisation.schoolconsoleapp.service.StudentService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,18 +19,18 @@ import java.util.stream.Collectors;
 @Log4j2
 public class StudentsToCoursesGenerator implements DataGenerator {
 
-    private final StudentDao studentDao;
-    private final CourseDao courseDao;
+    private final StudentService studentService;
+    private final CourseService courseService;
     private final int minCoursesPerStudent;
     private final int maxCoursesPerStudent;
     private final Random random;
 
-    public StudentsToCoursesGenerator(StudentDao studentDao,
-                                      CourseDao courseDao,
+    public StudentsToCoursesGenerator(StudentService studentService,
+                                      CourseService courseService,
                                       @Value("${course.generator.min-courses}") int minCoursesPerStudent,
                                       @Value("${course.generator.max-courses}") int maxCoursesPerStudent) {
-        this.studentDao = studentDao;
-        this.courseDao = courseDao;
+        this.studentService = studentService;
+        this.courseService = courseService;
         this.minCoursesPerStudent = minCoursesPerStudent;
         this.maxCoursesPerStudent = maxCoursesPerStudent;
         this.random = new Random();
@@ -37,8 +39,8 @@ public class StudentsToCoursesGenerator implements DataGenerator {
     @Override
     public void generate(int amount) {
         log.info("Generating students to courses...");
-        List<Student> students = studentDao.findAll();
-        List<Course> allCourses = courseDao.findAll();
+        List<Student> students = studentService.findAllStudents();
+        List<Course> allCourses = courseService.findAllCourses();
 
         if (students.isEmpty() || allCourses.isEmpty()) {
             log.warn("Seeding aborted: No students or courses found in database.");
@@ -72,7 +74,7 @@ public class StudentsToCoursesGenerator implements DataGenerator {
 
             availableIds.remove(randomIndex);
 
-            studentDao.addCourseToStudent(studentId, courseId);
+            studentService.enrollStudentToCourse(studentId, courseId);
         }
     }
 }

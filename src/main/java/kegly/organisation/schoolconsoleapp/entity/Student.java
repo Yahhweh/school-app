@@ -12,16 +12,27 @@ import java.util.Set;
 @AllArgsConstructor
 @Entity
 @Table(name = "students")
+@NamedQueries({
+    @NamedQuery(name = "JPAStudentDao.findAll", query = "FROM Student s"),
+    @NamedQuery(name = "JPAStudentDao.findById", query = "SELECT s FROM Student s WHERE s.id =: studentId"),
+    @NamedQuery(name = "JPAStudentDao.findByCourseName", query = """
+         SELECT s
+         FROM Student s
+         JOIN s.studentCourse c
+         WHERE c.name = :name
+        """)
+})
 public class Student implements Serializable {
 
     @Id
     @SequenceGenerator(name = "student_seq",
         sequenceName = "students_student_id_seq", allocationSize = 200)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "student_seq")
-    @Column(name =  "student_id")
+    @Column(name = "student_id")
     private Integer id;
-    @Column(name = "group_id")
-    private Integer groupId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id")
+    private Group group;
     @Column(name = "first_name")
     private String firstName;
     @Column(name = "last_name")
@@ -33,15 +44,15 @@ public class Student implements Serializable {
         inverseJoinColumns = @JoinColumn(name = "course_id"))
     private Set<Course> studentCourse = new HashSet<>();
 
-    public Student(Integer groupId, String firstName, String lastName) {
-        this.groupId = groupId;
+    public Student(Group group, String firstName, String lastName) {
+        this.group = group;
         this.firstName = firstName;
         this.lastName = lastName;
     }
 
-    public Student(Integer studentId, Integer groupId, String firstName, String lastName) {
+    public Student(Integer studentId, Group group, String firstName, String lastName) {
         this.id = studentId;
-        this.groupId = groupId;
+        this.group = group;
         this.firstName = firstName;
         this.lastName = lastName;
     }

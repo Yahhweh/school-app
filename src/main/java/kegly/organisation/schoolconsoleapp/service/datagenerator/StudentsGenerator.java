@@ -70,7 +70,7 @@ public class StudentsGenerator implements DataGenerator {
                 Student student = studentQueue.poll();
 
                 if (student != null) {
-                    student.setGroupId(group.getId());
+                    student.setGroup(group);
                     studentDao.update(student);
                 }
             }

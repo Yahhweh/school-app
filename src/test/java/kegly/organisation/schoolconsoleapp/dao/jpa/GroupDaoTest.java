@@ -22,7 +22,7 @@ import static org.springframework.test.jdbc.JdbcTestUtils.countRowsInTableWhere;
     classes = JPAGroupDao.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
-    scripts = {"/datasets/group_dao.sql"},
+    scripts = {"/datasets/group_dao.sql" },
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
 class GroupDaoTest {

@@ -13,16 +13,6 @@ import java.util.List;
 @Repository
 public class JPAGroupDao implements GroupDao {
 
-    private static final String FIND_ALL_SQL = "SELECT c FROM Group c";
-
-    private static final String FIND_WITH_LESS_OR_EQUAL_STUDENTS_SQL = """
-        SELECT g
-        FROM Group g
-        LEFT JOIN Student s ON g.id = s.groupId 
-        GROUP BY g
-        HAVING COUNT(s) <= :count
-        """;
-
     private final EntityManager entityManager;
 
     public JPAGroupDao(EntityManager entityManager) {
@@ -33,7 +23,7 @@ public class JPAGroupDao implements GroupDao {
     public List<Group> findAll() {
         try {
             return entityManager
-                .createQuery(FIND_ALL_SQL, Group.class)
+                .createNamedQuery("JPAGroupDao.findAll", Group.class)
                 .getResultList();
 
         } catch (DataAccessException e) {
@@ -54,8 +44,8 @@ public class JPAGroupDao implements GroupDao {
     @Override
     public List<Group> findWithLessOrEqualStudents(int count) {
         try {
-            return entityManager.createQuery(
-                    FIND_WITH_LESS_OR_EQUAL_STUDENTS_SQL, Group.class)
+            return entityManager.createNamedQuery(
+                    "JPAGroupDao.findWithLessOrEqualStudents", Group.class)
                 .setParameter("count", count)
                 .getResultList();
         } catch (DataAccessException e) {

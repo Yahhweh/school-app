@@ -16,16 +16,6 @@ import java.util.Optional;
 @Repository
 public class JPAStudentDao implements StudentDao {
 
-    private static final String FIND_ALL_SQL = "SELECT s FROM Student s";
-    private static final String FIND_BY_ID_SQL = "SELECT s FROM Student s WHERE s.id =: studentId";
-
-        private static final String FIND_BY_COURSE_NAME_SQL = """
-            SELECT s\s
-            FROM Student s\s
-            JOIN s.studentCourse c\s
-            WHERE c.name = :name
-           \s""";
-
     private final EntityManager entityManager;
 
     public JPAStudentDao(EntityManager entityManager) {
@@ -45,7 +35,7 @@ public class JPAStudentDao implements StudentDao {
     @Override
     public Optional<Student> findById(int studentId) {
         try {
-            return Optional.ofNullable(entityManager.createQuery(FIND_BY_ID_SQL, Student.class)
+            return Optional.ofNullable(entityManager.createNamedQuery("JPAStudentDao.findById", Student.class)
                 .setParameter("studentId", studentId)
                 .getSingleResult());
         } catch (NoResultException e) {
@@ -69,7 +59,7 @@ public class JPAStudentDao implements StudentDao {
     @Override
     public List<Student> findAll() {
         try {
-            return entityManager.createQuery(FIND_ALL_SQL, Student.class)
+            return entityManager.createNamedQuery("JPAStudentDao.findAll", Student.class)
                 .getResultList();
         } catch (DataAccessException e) {
             throw new DaoException("Failed to find all students ", e);
@@ -77,51 +67,36 @@ public class JPAStudentDao implements StudentDao {
     }
 
     @Override
-    @Transactional
-    public void addCourseToStudent(int studentId, int courseId) {
+    public Student findStudentById(int studentId) {
         try {
-            Course course = entityManager.find(Course.class, courseId);
-            Student student = entityManager.find(Student.class, studentId);
-
-            if(course!= null && student != null) student.getStudentCourse().add(course);
+            return entityManager.find(Student.class, studentId);
         } catch (DataAccessException e) {
-            throw new DaoException("Failed to add course to student, student id: " + studentId
-                + " course id: " + courseId, e);
+            throw new DaoException("Failed to find student by id:" + studentId, e);
         }
     }
 
     @Override
-    @Transactional
-    public void deleteById(int studentId) {
+    public Course findCourseById(int courseId) {
         try {
-            Student student = entityManager.find(Student.class, studentId);
-
-            if (student != null) {
-                entityManager.remove(student);
-            }
+            return entityManager.find(Course.class, courseId);
         } catch (DataAccessException e) {
-            throw new DaoException("Failed to delete student with id: " + studentId, e);
+            throw new DaoException("Failed to find course by id:" + courseId, e);
         }
     }
 
     @Override
-    @Transactional
-    public void removeFromCourse(int studentId, int courseId) {
+    public void delete(Student student) {
         try {
-            Course course = entityManager.find(Course.class, courseId);
-            Student student = entityManager.find(Student.class, studentId);
-
-            if(course!= null && student != null) student.getStudentCourse().remove(course);
+            entityManager.remove(entityManager.contains(student) ? student : entityManager.merge(student));
         } catch (DataAccessException e) {
-            throw new DaoException("Failed to remove student from course, student id: " +
-                studentId + "course id: " + courseId, e);
+            throw new DaoException("Technical error during deletion of student: " + student.getId(), e);
         }
     }
 
     @Override
     public List<Student> findByCourseName(String courseName) {
         try {
-            return entityManager.createQuery(FIND_BY_COURSE_NAME_SQL, Student.class)
+            return entityManager.createNamedQuery("JPAStudentDao.findByCourseName", Student.class)
                 .setParameter("name", courseName)
                 .getResultList();
         } catch (DataAccessException e) {

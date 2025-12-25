@@ -2,16 +2,19 @@ package kegly.organisation.schoolconsoleapp.service;
 
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,7 +30,7 @@ class StudentServiceTest {
     @Test
     void findStudentsByCourseName_shouldReturnStudent_WhenCourseNameExists() {
         Course newCourse = getCourseEntity();
-        List<Student> expected = Collections.singletonList(new Student(1, "John", "Doe"));
+        List<Student> expected = Collections.singletonList(new Student("John", "Doe"));
 
         when(studentDao.findByCourseName(newCourse.getName())).thenReturn(expected);
 
@@ -51,29 +54,57 @@ class StudentServiceTest {
     void deleteStudent_callDaoDelete_whenIdIsProvided() {
         int studentId = 5;
 
+        Group newGroup = getGroupEntity();
+        Student mockStudent = new Student(newGroup, "Test", "User");
+
+        when(studentDao.findStudentById(studentId)).thenReturn(mockStudent);
+
         studentService.deleteStudent(studentId);
 
-        verify(studentDao).deleteById(studentId);
+        verify(studentDao).findStudentById(studentId);
+        verify(studentDao).delete(mockStudent);
     }
 
     @Test
-    void enrollStudentToCourse_callDaoAdd_whenIdsAreRight() {
+    void enrollStudentToCourse_shouldAddCourseToStudent_WhenEntitiesExist() {
         int studentId = 1;
         int courseId = 2;
+        Student mockStudent = getStudentEntity();
+        Course mockCourse = getCourseEntity();
+
+        when(studentDao.findStudentById(studentId)).thenReturn(mockStudent);
+        when(studentDao.findCourseById(courseId)).thenReturn(mockCourse);
 
         studentService.enrollStudentToCourse(studentId, courseId);
 
-        verify(studentDao).addCourseToStudent(studentId, courseId);
+        verify(studentDao).findStudentById(studentId);
+        verify(studentDao).findCourseById(courseId);
+
+        assertThat(mockStudent.getStudentCourse().contains(mockCourse)).isTrue();
     }
 
     @Test
-    void removeStudentFromCourse_callDaoRemove_whenIdsAreRight() {
+    void removeStudentFromCourse_shouldRemoveCourseFromCollection_WhenEntitiesExist() {
         int studentId = 1;
-        int courseId = 2;
+        int courseId = 10;
+
+        Group newGroup = getGroupEntity();
+
+        Student mockStudent = new Student(newGroup, "John", "Doe");
+        Course mockCourse = new Course(courseId, "Biology", "Desc");
+
+        mockStudent.getStudentCourse().add(mockCourse);
+
+        when(studentDao.findStudentById(studentId)).thenReturn(mockStudent);
+        when(studentDao.findCourseById(courseId)).thenReturn(mockCourse);
 
         studentService.removeStudentFromCourse(studentId, courseId);
 
-        verify(studentDao).removeFromCourse(studentId, courseId);
+        verify(studentDao).findStudentById(studentId);
+        verify(studentDao).findCourseById(courseId);
+
+        assertThat(mockStudent.getStudentCourse().contains(mockCourse)).isFalse();
+        assertEquals(0, mockStudent.getStudentCourse().size());
     }
 
     @Test
@@ -92,5 +123,9 @@ class StudentServiceTest {
 
     private Student getStudentEntity() {
         return new Student("StudentName", "StudentSureName");
+    }
+
+    private Group getGroupEntity() {
+        return new Group(1, "Group11");
     }
 }

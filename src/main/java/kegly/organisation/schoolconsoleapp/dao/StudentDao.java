@@ -1,5 +1,6 @@
 package kegly.organisation.schoolconsoleapp.dao;
 
+import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 
 import java.util.List;
@@ -10,11 +11,11 @@ public interface StudentDao {
 
     List<Student> findAll();
 
-    void addCourseToStudent(int studentId, int courseId);
+    Student findStudentById(int studentId);
 
-    void deleteById(int studentId);
+    Course findCourseById(int courseId);
 
-    void removeFromCourse(int studentId, int courseId);
+    void delete(Student student);
 
     List<Student> findByCourseName(String courseName);
 

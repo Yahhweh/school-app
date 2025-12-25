@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
     classes = JPACourseDao.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
-    scripts = {"/datasets/course_dao.sql"},
+    scripts = {"/datasets/course_dao.sql" },
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
 class CourseDaoTest {
@@ -49,19 +49,10 @@ class CourseDaoTest {
 
         courseDao.save(newCourse);
 
-        List<Course> courses = courseDao.findAll();
 
-        int expected = entityManager.createQuery("SELECT COUNT(c) FROM Course c", Long.class)
-            .getSingleResult()
-            .intValue();
-        assertEquals(expected, courses.size());
+        Course result = entityManager.find(Course.class, newCourse.getId());
 
-        long count = entityManager.createQuery("SELECT COUNT(c) FROM Course c WHERE c.name = :name", Long.class)
-            .setParameter("name", newCourse.getName())
-            .getSingleResult();
-        int newCoursesAmount = 1;
-
-        assertThat(count).isEqualTo(newCoursesAmount);
+        assertEquals(result.getName(), newCourse.getName());
     }
 
     @Test
