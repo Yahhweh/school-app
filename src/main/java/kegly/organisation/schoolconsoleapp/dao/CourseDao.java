@@ -13,4 +13,6 @@ public interface CourseDao {
     List<Course> findByStudentId(int studentId);
 
     Optional<Course> findByName(String courseName);
+
+    Optional<Course> findById(int courseId);
 }

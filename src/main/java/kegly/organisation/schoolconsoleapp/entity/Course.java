@@ -8,11 +8,11 @@ import java.io.Serializable;
 @Data
 @Entity
 @Table(name = "courses")
-@NamedQueries({@NamedQuery(name = "JPACourseDao.findAll", query = "SELECT c FROM Course c"),
-    @NamedQuery(name = "JPACourseDao.findByStudentId", query = "SELECT c FROM Student s " +
-        "JOIN  s.studentCourse c " +
-        "WHERE s.id = : studentId"),
-    @NamedQuery(name = "JPACourseDao.findByName", query = "SELECT c FROM Course c WHERE c.name = :courseName")})
+@NamedQueries({@NamedQuery(name = "JPACourseDao.findAll", query = "FROM Course c"),
+    @NamedQuery(name = "JPACourseDao.findByStudentId", query = "SELECT s.courses " +
+        "FROM Student s " +
+        "WHERE s.id = :studentId"),
+    @NamedQuery(name = "JPACourseDao.findByName", query = "FROM Course c WHERE c.name = :courseName")})
 public class Course implements Serializable {
 
     @Id

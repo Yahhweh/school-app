@@ -66,4 +66,15 @@ public class JPACourseDao implements CourseDao {
             throw new DaoException("Failed to find course by name:" + courseName, e);
         }
     }
+
+    @Override
+    public Optional<Course> findById(int courseId) {
+        try {
+            return Optional.ofNullable(entityManager.find(Course.class, courseId));
+        } catch (DataAccessException e) {
+            throw new DaoException("Failed to find course by id:" + courseId, e);
+        } catch (NoResultException e) {
+            return Optional.empty();
+        }
+    }
 }

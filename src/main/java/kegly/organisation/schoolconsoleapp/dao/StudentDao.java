@@ -11,10 +11,6 @@ public interface StudentDao {
 
     List<Student> findAll();
 
-    Student findStudentById(int studentId);
-
-    Course findCourseById(int courseId);
-
     void delete(Student student);
 
     List<Student> findByCourseName(String courseName);

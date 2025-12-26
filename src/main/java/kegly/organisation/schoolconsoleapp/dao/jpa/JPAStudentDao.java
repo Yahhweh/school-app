@@ -23,7 +23,6 @@ public class JPAStudentDao implements StudentDao {
     }
 
     @Override
-    @Transactional
     public void update(Student student) {
         try {
             entityManager.merge(student);
@@ -35,9 +34,7 @@ public class JPAStudentDao implements StudentDao {
     @Override
     public Optional<Student> findById(int studentId) {
         try {
-            return Optional.ofNullable(entityManager.createNamedQuery("JPAStudentDao.findById", Student.class)
-                .setParameter("studentId", studentId)
-                .getSingleResult());
+            return Optional.ofNullable(entityManager.find(Student.class, studentId));
         } catch (NoResultException e) {
             return Optional.empty();
         } catch (DataAccessException e) {
@@ -46,7 +43,6 @@ public class JPAStudentDao implements StudentDao {
     }
 
     @Override
-    @Transactional
     public void save(Student student) {
         try {
             entityManager.persist(student);
@@ -66,23 +62,6 @@ public class JPAStudentDao implements StudentDao {
         }
     }
 
-    @Override
-    public Student findStudentById(int studentId) {
-        try {
-            return entityManager.find(Student.class, studentId);
-        } catch (DataAccessException e) {
-            throw new DaoException("Failed to find student by id:" + studentId, e);
-        }
-    }
-
-    @Override
-    public Course findCourseById(int courseId) {
-        try {
-            return entityManager.find(Course.class, courseId);
-        } catch (DataAccessException e) {
-            throw new DaoException("Failed to find course by id:" + courseId, e);
-        }
-    }
 
     @Override
     public void delete(Student student) {

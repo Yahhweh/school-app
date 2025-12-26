@@ -32,7 +32,6 @@ public class JPAGroupDao implements GroupDao {
     }
 
     @Override
-    @Transactional
     public void save(Group group) {
         try {
             entityManager.merge(group);

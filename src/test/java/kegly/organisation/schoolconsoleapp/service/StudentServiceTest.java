@@ -1,5 +1,6 @@
 package kegly.organisation.schoolconsoleapp.service;
 
+import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Group;
@@ -12,6 +13,7 @@ import org.springframework.test.context.jdbc.Sql;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +25,8 @@ class StudentServiceTest {
 
     @MockitoBean
     private StudentDao studentDao;
+    @MockitoBean
+    private CourseDao courseDao;
 
     @Autowired
     private StudentService studentService;
@@ -57,11 +61,11 @@ class StudentServiceTest {
         Group newGroup = getGroupEntity();
         Student mockStudent = new Student(newGroup, "Test", "User");
 
-        when(studentDao.findStudentById(studentId)).thenReturn(mockStudent);
+        when(studentDao.findById(studentId)).thenReturn(Optional.of(mockStudent));
 
         studentService.deleteStudent(studentId);
 
-        verify(studentDao).findStudentById(studentId);
+        verify(studentDao).findById(studentId);
         verify(studentDao).delete(mockStudent);
     }
 
@@ -72,15 +76,15 @@ class StudentServiceTest {
         Student mockStudent = getStudentEntity();
         Course mockCourse = getCourseEntity();
 
-        when(studentDao.findStudentById(studentId)).thenReturn(mockStudent);
-        when(studentDao.findCourseById(courseId)).thenReturn(mockCourse);
+        when(studentDao.findById(studentId)).thenReturn(Optional.of(mockStudent));
+        when(courseDao.findById(courseId)).thenReturn(Optional.of(mockCourse));
 
         studentService.enrollStudentToCourse(studentId, courseId);
 
-        verify(studentDao).findStudentById(studentId);
-        verify(studentDao).findCourseById(courseId);
+        verify(studentDao).findById(studentId);
+        verify(courseDao).findById(courseId);
 
-        assertThat(mockStudent.getStudentCourse().contains(mockCourse)).isTrue();
+        assertThat(mockStudent.getCourses().contains(mockCourse)).isTrue();
     }
 
     @Test
@@ -93,18 +97,18 @@ class StudentServiceTest {
         Student mockStudent = new Student(newGroup, "John", "Doe");
         Course mockCourse = new Course(courseId, "Biology", "Desc");
 
-        mockStudent.getStudentCourse().add(mockCourse);
+        mockStudent.getCourses().add(mockCourse);
 
-        when(studentDao.findStudentById(studentId)).thenReturn(mockStudent);
-        when(studentDao.findCourseById(courseId)).thenReturn(mockCourse);
+        when(studentDao.findById(studentId)).thenReturn(Optional.of(mockStudent));
+        when(courseDao.findById(courseId)).thenReturn(Optional.of(mockCourse));
 
         studentService.removeStudentFromCourse(studentId, courseId);
 
-        verify(studentDao).findStudentById(studentId);
-        verify(studentDao).findCourseById(courseId);
+        verify(studentDao).findById(studentId);
+        verify(courseDao).findById(courseId);
 
-        assertThat(mockStudent.getStudentCourse().contains(mockCourse)).isFalse();
-        assertEquals(0, mockStudent.getStudentCourse().size());
+        assertThat(mockStudent.getCourses().contains(mockCourse)).isFalse();
+        assertEquals(0, mockStudent.getCourses().size());
     }
 
     @Test
@@ -114,7 +118,19 @@ class StudentServiceTest {
         when(studentDao.findAll()).thenReturn(List.of(getStudentEntity()));
 
         assertThat(studentService.findAllStudents()).isEqualTo(List.of(student));
+    }
 
+    @Test
+    void findStudent_FindStudentById_WhenStudentExists(){
+        int studentId = 1;
+        Student expectedStudent = new Student(studentId, null, "StudentName1", "StudentSureName1");
+        when(studentDao.findById(studentId)).thenReturn(Optional.of(expectedStudent));
+
+        Optional<Student> result = studentService.findStudent(studentId);
+
+        assertThat(result)
+            .isPresent()
+            .contains(expectedStudent);
     }
 
     private Course getCourseEntity() {

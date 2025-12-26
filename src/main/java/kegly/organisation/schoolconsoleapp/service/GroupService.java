@@ -4,11 +4,13 @@ import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @Log4j2
+@Transactional(readOnly = true)
 public class GroupService {
 
     private final GroupDao groupDao;
@@ -23,6 +25,7 @@ public class GroupService {
         return groups;
     }
 
+    @Transactional
     public void createGroup(Group group) {
         groupDao.save(group);
         log.info("Group saved successfully. Name: {}", group.getName());

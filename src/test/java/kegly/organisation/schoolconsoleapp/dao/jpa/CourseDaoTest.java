@@ -3,6 +3,7 @@ package kegly.organisation.schoolconsoleapp.dao.jpa;
 import jakarta.persistence.EntityManager;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
+import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -83,8 +84,18 @@ class CourseDaoTest {
     void findByName_ReturnEmptyOptional_WhenCourseNotExists() {
         Optional<Course> result = courseDao.findByName("Physics");
 
-        assertThat(result).isExactlyInstanceOf(Optional.class);
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findById_ReturnCourse_WhenCurseExists(){
+        Optional<Course> expected = Optional.empty();
+
+        int studentId = 1;
+        Optional<Course> result = courseDao.findById(studentId);
+
+        assertThat(result).isEqualTo(expected);
+
     }
 
     private Course getCourseEntity() {

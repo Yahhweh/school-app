@@ -14,11 +14,10 @@ import java.util.Set;
 @Table(name = "students")
 @NamedQueries({
     @NamedQuery(name = "JPAStudentDao.findAll", query = "FROM Student s"),
-    @NamedQuery(name = "JPAStudentDao.findById", query = "SELECT s FROM Student s WHERE s.id =: studentId"),
     @NamedQuery(name = "JPAStudentDao.findByCourseName", query = """
          SELECT s
          FROM Student s
-         JOIN s.studentCourse c
+         JOIN s.courses c
          WHERE c.name = :name
         """)
 })
@@ -42,7 +41,7 @@ public class Student implements Serializable {
     @JoinTable(name = "student_courses",
         joinColumns = @JoinColumn(name = "student_id"),
         inverseJoinColumns = @JoinColumn(name = "course_id"))
-    private Set<Course> studentCourse = new HashSet<>();
+    private Set<Course> courses = new HashSet<>();
 
     public Student(Group group, String firstName, String lastName) {
         this.group = group;

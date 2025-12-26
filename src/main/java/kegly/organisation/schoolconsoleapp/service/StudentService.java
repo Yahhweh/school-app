@@ -1,28 +1,31 @@
 package kegly.organisation.schoolconsoleapp.service;
 
-import jakarta.transaction.Transactional;
+import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import lombok.extern.log4j.Log4j2;
 import org.hibernate.service.spi.ServiceException;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Log4j2
+@Transactional
 public class StudentService {
 
     private final StudentDao studentDao;
+    private final CourseDao courseDao;
 
-    public StudentService(StudentDao studentDao) {
+    public StudentService(StudentDao studentDao, CourseDao courseDao) {
         this.studentDao = studentDao;
+        this.courseDao = courseDao;
     }
 
-    @Transactional
     public List<Student> findStudentsByCourseName(String courseName) {
         List<Student> students = studentDao.findByCourseName(courseName);
         log.debug("Found {} students in DB by CourseName {}", students.size(), courseName);
@@ -37,13 +40,13 @@ public class StudentService {
 
     @Transactional
     public void deleteStudent(int studentId) {
-        Student student = studentDao.findStudentById(studentId);
+        Optional<Student> student = studentDao.findById(studentId);
 
-        if (student == null) {
+        if (student.isEmpty()) {
             log.warn("Student with ID {} not found for deletion", studentId);
             return;
         }
-        studentDao.delete(student);
+        studentDao.delete(student.get());
 
         log.info("Student deleted. ID: {}", studentId);
     }
@@ -51,13 +54,13 @@ public class StudentService {
     @Transactional
     public void enrollStudentToCourse(int studentId, int courseId) {
         try {
-            Course course = studentDao.findCourseById(courseId);
-            Student student = studentDao.findStudentById(studentId);
+            Optional<Course> course = courseDao.findById(courseId);
+            Optional<Student> student = studentDao.findById(studentId);
 
-            if (course != null && student != null)
-                student.getStudentCourse().add(course);
+            if (course.isPresent() && student.isPresent())
+                student.get().getCourses().add(course.get());
             log.info("Student enrolled to course. StudentId: {}, CourseId: {}", studentId, courseId);
-        }catch (DaoException e){
+        } catch (DaoException e) {
             throw new ServiceException("Failed to add course to student, student id: " + studentId
                 + " course id: " + courseId, e);
         }
@@ -66,11 +69,11 @@ public class StudentService {
     @Transactional
     public void removeStudentFromCourse(int studentId, int courseId) {
         try {
-            Course course = studentDao.findCourseById(courseId);
-            Student student = studentDao.findStudentById(studentId);
+            Optional<Course> course = courseDao.findById(courseId);
+            Optional<Student> student = studentDao.findById(studentId);
 
-            if(course!= null && student != null) {
-                student.getStudentCourse().remove(course);
+            if (course.isPresent() && student.isPresent()) {
+                student.get().getCourses().remove(course.get());
                 log.info("Student removed from course. StudentId: {}, CourseId: {}", studentId, courseId);
             }
         } catch (DaoException e) {
@@ -79,10 +82,15 @@ public class StudentService {
         }
     }
 
-    @Transactional
     public List<Student> findAllStudents() {
         List<Student> students = studentDao.findAll();
         log.debug("Found {} students in DB", students.size());
         return students;
+    }
+
+    public Optional<Student> findStudent(int courseId){
+        Optional<Student> student = studentDao.findById(courseId);
+        student.ifPresent(value -> log.debug("Fount student {}", value));
+        return student;
     }
 }

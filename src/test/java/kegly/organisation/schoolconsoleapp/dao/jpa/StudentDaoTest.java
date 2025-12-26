@@ -1,5 +1,6 @@
 package kegly.organisation.schoolconsoleapp.dao.jpa;
 
+import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Group;
@@ -10,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 
 @DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
     classes = JPAStudentDao.class))
@@ -29,6 +32,9 @@ class StudentDaoTest {
 
     @Autowired
     private StudentDao studentDao;
+
+    @MockitoBean
+    private CourseDao courseDao;
 
     @Test
     void findAll_ReturnsAllStudents_WhenDataExists() {
@@ -103,10 +109,10 @@ class StudentDaoTest {
         studentDao.save(student);
         int studentId = student.getId();
 
+        when(courseDao.findById(1)).thenReturn(Optional.of(new Course(1, "Biology", "Description")));
+        Optional<Course> course = courseDao.findById(1);
 
-        Course course = studentDao.findCourseById(1);
-
-        student.getStudentCourse().add(course);
+        student.getCourses().add(course.get());
 
         long count = studentDao.findByCourseName("Biology").stream()
             .filter(s -> s.getId() == studentId).count();
@@ -120,7 +126,6 @@ class StudentDaoTest {
         int studentId = 1;
         Optional<Student> result = studentDao.findById(studentId);
 
-        assertThat(result).isExactlyInstanceOf(Optional.class);
         assertThat(result).isEqualTo(expected);
     }
 

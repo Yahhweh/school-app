@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.testcontainers.shaded.org.checkerframework.checker.units.qual.C;
 
 import java.util.List;
 import java.util.Optional;
@@ -65,6 +66,18 @@ class CourseServiceTest {
 
         assertThat(result).isEqualTo(course);
         verify(courseDao).findByName(name);
+    }
+
+    @Test
+    void findCourse_returnCourse_whenCourseExists(){
+        int courseId = 1;
+        Course expected = new Course(courseId, "Math1", "Math Description1");
+
+        when(courseDao.findById(courseId)).thenReturn(Optional.of(expected));
+
+        assertThat(courseService.findCourse(courseId))
+            .isPresent()
+            .isEqualTo(expected);
     }
 
     private Course getCourseEntity() {
