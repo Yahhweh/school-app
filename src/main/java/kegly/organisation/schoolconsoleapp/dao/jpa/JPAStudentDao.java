@@ -2,6 +2,7 @@ package kegly.organisation.schoolconsoleapp.dao.jpa;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
@@ -16,6 +17,7 @@ import java.util.Optional;
 @Repository
 public class JPAStudentDao implements StudentDao {
 
+    @PersistenceContext
     private final EntityManager entityManager;
 
     public JPAStudentDao(EntityManager entityManager) {

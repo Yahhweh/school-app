@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.testcontainers.shaded.org.checkerframework.checker.units.qual.C;
 
 import java.util.List;
 import java.util.Optional;
@@ -69,7 +68,7 @@ class CourseServiceTest {
     }
 
     @Test
-    void findCourse_returnCourse_whenCourseExists(){
+    void findCourse_returnCourse_whenCourseExists() {
         int courseId = 1;
         Course expected = new Course(courseId, "Math1", "Math Description1");
 

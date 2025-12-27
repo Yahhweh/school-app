@@ -1,6 +1,7 @@
 package kegly.organisation.schoolconsoleapp.dao.jpa;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import kegly.organisation.schoolconsoleapp.dao.DaoException;
 import kegly.organisation.schoolconsoleapp.dao.GroupDao;
@@ -13,6 +14,7 @@ import java.util.List;
 @Repository
 public class JPAGroupDao implements GroupDao {
 
+    @PersistenceContext
     private final EntityManager entityManager;
 
     public JPAGroupDao(EntityManager entityManager) {

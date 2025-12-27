@@ -3,7 +3,6 @@ package kegly.organisation.schoolconsoleapp.dao.jpa;
 import jakarta.persistence.EntityManager;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
-import kegly.organisation.schoolconsoleapp.entity.Student;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -23,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
     classes = JPACourseDao.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
-    scripts = {"/datasets/course_dao.sql" },
+    scripts = {"/datasets/course_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
 class CourseDaoTest {
@@ -88,7 +87,7 @@ class CourseDaoTest {
     }
 
     @Test
-    void findById_ReturnCourse_WhenCurseExists(){
+    void findById_ReturnCourse_WhenCurseExists() {
         Optional<Course> expected = Optional.empty();
 
         int studentId = 1;

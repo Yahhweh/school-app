@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
     classes = JPAStudentDao.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
-    scripts = {"/datasets/student_dao.sql" },
+    scripts = {"/datasets/student_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
 class StudentDaoTest {

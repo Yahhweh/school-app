@@ -9,8 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.jdbc.Sql;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -121,7 +119,7 @@ class StudentServiceTest {
     }
 
     @Test
-    void findStudent_FindStudentById_WhenStudentExists(){
+    void findStudent_FindStudentById_WhenStudentExists() {
         int studentId = 1;
         Student expectedStudent = new Student(studentId, null, "StudentName1", "StudentSureName1");
         when(studentDao.findById(studentId)).thenReturn(Optional.of(expectedStudent));
