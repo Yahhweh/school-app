@@ -57,9 +57,9 @@ public class StudentService {
             Optional<Course> course = courseDao.findById(courseId);
             Optional<Student> student = studentDao.findById(studentId);
 
-            if (course.isPresent() && student.isPresent())
-                student.get().getCourses().add(course.get());
-            log.info("Student enrolled to course. StudentId: {}, CourseId: {}", studentId, courseId);
+            if (course.isPresent() && student.isPresent()) {
+                if(student.get().getCourses().add(course.get())) log.info("Student enrolled to course. StudentId: {}, CourseId: {}", studentId, courseId);
+            }
         } catch (DaoException e) {
             throw new ServiceException("Failed to add course to student, student id: " + studentId
                 + " course id: " + courseId, e);
@@ -73,8 +73,9 @@ public class StudentService {
             Optional<Student> student = studentDao.findById(studentId);
 
             if (course.isPresent() && student.isPresent()) {
-                student.get().getCourses().remove(course.get());
-                log.info("Student removed from course. StudentId: {}, CourseId: {}", studentId, courseId);
+                if(student.get().getCourses().remove(course.get())){
+                    log.info("Student removed from course. StudentId: {}, CourseId: {}", studentId, courseId);
+                }
             }
         } catch (DaoException e) {
             throw new ServiceException("Failed to remove student from course, student id: " +

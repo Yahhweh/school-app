@@ -10,7 +10,6 @@ import java.io.Serializable;
 @Table(name = "groups")
 @NamedQueries({@NamedQuery(name = "JPAGroupDao.findAll", query = "FROM Group g"),
     @NamedQuery(name = "JPAGroupDao.findWithLessOrEqualStudents", query = """
-        SELECT g
         FROM Group g
         LEFT JOIN Student s ON g.id = s.group.id 
         GROUP BY g

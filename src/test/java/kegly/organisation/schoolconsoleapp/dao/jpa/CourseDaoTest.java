@@ -87,14 +87,13 @@ class CourseDaoTest {
     }
 
     @Test
-    void findById_ReturnCourse_WhenCurseExists() {
+    void findById_ReturnEmpty_WhenCurseDoesNotExist() {
         Optional<Course> expected = Optional.empty();
 
         int studentId = 1;
         Optional<Course> result = courseDao.findById(studentId);
 
         assertThat(result).isEqualTo(expected);
-
     }
 
     private Course getCourseEntity() {

@@ -1,5 +1,6 @@
 package kegly.organisation.schoolconsoleapp.dao.jpa;
 
+import jakarta.persistence.EntityManager;
 import kegly.organisation.schoolconsoleapp.dao.CourseDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Course;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -31,6 +33,9 @@ import static org.mockito.Mockito.when;
 class StudentDaoTest {
 
     @Autowired
+    TestEntityManager entityManager;
+
+    @Autowired
     private StudentDao studentDao;
 
     @MockitoBean
@@ -44,26 +49,15 @@ class StudentDaoTest {
 
     @Test
     void save_PersistsStudent_WhenStudentIsNew() {
-        List<Student> initialStudents = studentDao.findAll();
-        int initialSize = initialStudents.size();
-
         Group newGroup = new Group(1, "someGroup");
 
         Student newStudent = new Student(newGroup, "John", "Doe");
 
         studentDao.save(newStudent);
 
-        List<Student> result = studentDao.findAll();
+        Student result = entityManager.find(Student.class, newStudent.getId());
 
-        assertEquals(initialSize + 1, result.size());
-
-        String studentLastName = result.stream()
-            .filter(s -> s.getLastName().equals(newStudent.getLastName()))
-            .findFirst()
-            .orElseThrow()
-            .getLastName();
-
-        assertEquals(newStudent.getLastName(), studentLastName);
+        assertThat(result).isEqualTo(newStudent);
     }
 
     @Test
