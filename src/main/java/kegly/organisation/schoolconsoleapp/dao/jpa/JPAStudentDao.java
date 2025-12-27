@@ -38,7 +38,7 @@ public class JPAStudentDao implements StudentDao {
         } catch (NoResultException e) {
             return Optional.empty();
         } catch (DataAccessException e) {
-            throw new DaoException("Failed to find student by id:" + studentId, e);
+            throw new DaoException("Failed to  student by id:" + studentId, e);
         }
     }
 

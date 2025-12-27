@@ -15,7 +15,7 @@ import java.util.Optional;
 
 @Service
 @Log4j2
-@Transactional
+@Transactional(readOnly = true)
 public class StudentService {
 
     private final StudentDao studentDao;

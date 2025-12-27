@@ -33,7 +33,6 @@ public class JPACourseDao implements CourseDao {
     }
 
     @Override
-    @Transactional
     public void save(Course course) {
         try {
             entityManager.persist(course);

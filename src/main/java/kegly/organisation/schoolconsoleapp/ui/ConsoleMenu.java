@@ -53,13 +53,13 @@ public class ConsoleMenu {
 
     private void printMenu() {
         System.out.println("---SCHOOL CONSOLE APP---");
-        System.out.println("1. Find all groups with less or equal students' number");
-        System.out.println("2. Find all students related to the course");
-        System.out.println("3. Add a new student");
-        System.out.println("4. Delete a student");
-        System.out.println("5. Add a student to the course");
-        System.out.println("6. Remove the student from course");
-        System.out.println("\nTo stop program type 0");
+            System.out.println("1. Find all groups with less or equal students' number");
+            System.out.println("2. Find all students related to the course");
+            System.out.println("3. Add a new student");
+            System.out.println("4. Delete a student");
+            System.out.println("5. Add a student to the course");
+            System.out.println("6. Remove the student from course");
+            System.out.println("\nTo stop program type 0");
         System.out.print("> ");
     }
 
