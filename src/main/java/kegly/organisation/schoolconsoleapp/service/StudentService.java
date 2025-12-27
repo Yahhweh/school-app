@@ -88,7 +88,7 @@ public class StudentService {
         return students;
     }
 
-    public Optional<Student> findStudent(int courseId){
+    public Optional<Student> findStudent(int courseId) {
         Optional<Student> student = studentDao.findById(courseId);
         student.ifPresent(value -> log.debug("Fount student {}", value));
         return student;
