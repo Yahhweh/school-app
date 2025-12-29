@@ -33,7 +33,21 @@ public class StudentService {
     }
 
     @Transactional
+    public void renameStudent(Student student) {
+        if (student == null) {
+            log.error("Attempt to rename student to a null student object");
+            throw new IllegalArgumentException("Student cannot be null");
+        }
+        studentDao.update(student);
+        log.info("Student renamed successfully. Name: {}, Surname: {}", student.getFirstName(), student.getLastName());
+    }
+
+    @Transactional
     public void addStudent(Student student) {
+        if (student == null) {
+            log.error("Attempt to save a null student object");
+            throw new IllegalArgumentException("Student cannot be null");
+        }
         studentDao.save(student);
         log.info("Student saved successfully. Name: {}, Surname: {}", student.getFirstName(), student.getLastName());
     }
@@ -58,7 +72,8 @@ public class StudentService {
             Optional<Student> student = studentDao.findById(studentId);
 
             if (course.isPresent() && student.isPresent()) {
-                if(student.get().getCourses().add(course.get())) log.info("Student enrolled to course. StudentId: {}, CourseId: {}", studentId, courseId);
+                if (student.get().getCourses().add(course.get()))
+                    log.info("Student enrolled to course. StudentId: {}, CourseId: {}", studentId, courseId);
             }
         } catch (DaoException e) {
             throw new ServiceException("Failed to add course to student, student id: " + studentId
@@ -73,7 +88,7 @@ public class StudentService {
             Optional<Student> student = studentDao.findById(studentId);
 
             if (course.isPresent() && student.isPresent()) {
-                if(student.get().getCourses().remove(course.get())){
+                if (student.get().getCourses().remove(course.get())) {
                     log.info("Student removed from course. StudentId: {}, CourseId: {}", studentId, courseId);
                 }
             }

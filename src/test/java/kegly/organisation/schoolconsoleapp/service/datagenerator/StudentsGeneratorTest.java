@@ -1,9 +1,9 @@
 package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
-import kegly.organisation.schoolconsoleapp.dao.GroupDao;
-import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import kegly.organisation.schoolconsoleapp.service.GroupService;
+import kegly.organisation.schoolconsoleapp.service.StudentService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,9 +22,9 @@ import static org.mockito.Mockito.*;
 class StudentsGeneratorTest {
 
     @Mock
-    StudentDao mockStudent;
+    StudentService mockStudent;
     @Mock
-    GroupDao mockGroup;
+    GroupService mockGroup;
     @InjectMocks
     StudentsGenerator studentsGenerator;
     private static final int studentsAmount = 200;
@@ -32,33 +32,33 @@ class StudentsGeneratorTest {
     @Test
     public void generate_shouldSaveStudents() {
         studentsGenerator.generate(studentsAmount);
-        verify(mockStudent, times(200)).save(any(Student.class));
+        verify(mockStudent, times(200)).addStudent(any(Student.class));
     }
 
     @Test
     public void generate_shouldSaveNothing() {
         studentsGenerator.generate(0);
-        verify(mockStudent, times(0)).save(any(Student.class));
+        verify(mockStudent, times(0)).addStudent(any(Student.class));
     }
 
     @Test
     void assignRandomGroups_shouldDoNothing_whenNoGroups() {
-        when(mockGroup.findAll()).thenReturn(Collections.emptyList());
-        when(mockStudent.findAll()).thenReturn(new ArrayList<>(createStudents(10)));
+        when(mockGroup.findAllGroups()).thenReturn(Collections.emptyList());
+        when(mockStudent.findAllStudents()).thenReturn(new ArrayList<>(createStudents(10)));
 
         studentsGenerator.assignRandomGroups(1, 10);
 
-        verify(mockStudent, never()).update(any());
+        verify(mockStudent, never()).renameStudent(any());
     }
 
     @Test
     void assignRandomGroups_shouldDoNothing_whenNoStudents() {
-        when(mockGroup.findAll()).thenReturn(createGroups(5));
-        when(mockStudent.findAll()).thenReturn(new ArrayList<>());
+        when(mockGroup.findAllGroups()).thenReturn(createGroups(5));
+        when(mockStudent.findAllStudents()).thenReturn(new ArrayList<>());
 
         studentsGenerator.assignRandomGroups(1, 10);
 
-        verify(mockStudent, never()).update(any());
+        verify(mockStudent, never()).renameStudent(any());
     }
 
 

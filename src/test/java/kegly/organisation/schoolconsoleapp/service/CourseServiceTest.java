@@ -74,8 +74,7 @@ class CourseServiceTest {
 
         when(courseDao.findById(courseId)).thenReturn(Optional.of(expected));
 
-        assertThat(courseService.findCourse(courseId))
-            .isPresent()
+        assertThat(courseService.findCourse(courseId).get())
             .isEqualTo(expected);
     }
 

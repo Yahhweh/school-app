@@ -4,6 +4,8 @@ import kegly.organisation.schoolconsoleapp.dao.GroupDao;
 import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
+import kegly.organisation.schoolconsoleapp.service.GroupService;
+import kegly.organisation.schoolconsoleapp.service.StudentService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
@@ -27,13 +29,13 @@ public class StudentsGenerator implements DataGenerator {
         "Thomas", "Taylor", "Moore", "Jackson", "Martin"
     );
 
-    private final StudentDao studentDao;
-    private final GroupDao groupDao;
+    private final StudentService studentService;
+    private final GroupService groupService;
     private final Random random = new Random();
 
-    public StudentsGenerator(StudentDao studentDao, GroupDao groupDao) {
-        this.studentDao = studentDao;
-        this.groupDao = groupDao;
+    public StudentsGenerator(StudentService studentService, GroupService groupService) {
+        this.studentService = studentService;
+        this.groupService = groupService;
     }
 
     @Override
@@ -43,14 +45,14 @@ public class StudentsGenerator implements DataGenerator {
             String firstName = FIRST_NAMES.get(random.nextInt(FIRST_NAMES.size()));
             String lastName = LAST_NAMES.get(random.nextInt(LAST_NAMES.size()));
 
-            studentDao.save(new Student(null, firstName, lastName));
+            studentService.addStudent(new Student(null, firstName, lastName));
         }
     }
 
     public void assignRandomGroups(int minStudents, int maxStudents) {
         log.info("Assigning student to random groups...");
-        List<Group> groups = groupDao.findAll();
-        List<Student> allStudents = studentDao.findAll();
+        List<Group> groups = groupService.findAllGroups();
+        List<Student> allStudents = studentService.findAllStudents();
 
         Collections.shuffle(allStudents);
         Queue<Student> studentQueue = new ArrayDeque<>(allStudents);
@@ -71,7 +73,7 @@ public class StudentsGenerator implements DataGenerator {
 
                 if (student != null) {
                     student.setGroup(group);
-                    studentDao.update(student);
+                    studentService.renameStudent(student);
                 }
             }
         }

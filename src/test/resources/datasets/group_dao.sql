@@ -15,4 +15,4 @@ INSERT INTO students (student_id, group_id, first_name,
                       last_name)
 VALUES (3, 2, 'Student', 'Three');
 
-ALTER SEQUENCE groups_group_id_seq RESTART WITH 3;
+ALTER SEQUENCE groups_id_seq RESTART WITH 3;

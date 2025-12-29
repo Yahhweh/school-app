@@ -12,20 +12,11 @@ import java.util.Set;
 @AllArgsConstructor
 @Entity
 @Table(name = "students")
-@NamedQueries({
-    @NamedQuery(name = "JPAStudentDao.findAll", query = "FROM Student s"),
-    @NamedQuery(name = "JPAStudentDao.findByCourseName", query = """
-         SELECT s
-         FROM Student s
-         JOIN s.courses c
-         WHERE c.name = :name
-        """)
-})
 public class Student implements Serializable {
 
     @Id
     @SequenceGenerator(name = "student_seq",
-        sequenceName = "students_student_id_seq", allocationSize = 200)
+        sequenceName = "students_id_seq", allocationSize = 200)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "student_seq")
     @Column(name = "student_id")
     private Integer id;
