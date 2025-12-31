@@ -38,12 +38,16 @@ public class StudentService {
             log.error("Attempt to rename student to a null student object");
             throw new IllegalArgumentException("Student cannot be null");
         }
-        studentDao.update(student);
+        if(student.getId() == null){
+            log.error("Attempt to rename student that does not exist");
+            throw new IllegalArgumentException("studentId cannot be null");
+        }
+        studentDao.save(student);
         log.info("Student renamed successfully. Name: {}, Surname: {}", student.getFirstName(), student.getLastName());
     }
 
     @Transactional
-    public void addStudent(Student student) {
+    public void createStudent(Student student) {
         if (student == null) {
             log.error("Attempt to save a null student object");
             throw new IllegalArgumentException("Student cannot be null");
@@ -53,7 +57,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void deleteStudent(int studentId) {
+    public void deleteStudent(long studentId) {
         Optional<Student> student = studentDao.findById(studentId);
 
         if (student.isEmpty()) {
@@ -66,7 +70,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void enrollStudentToCourse(int studentId, int courseId) {
+    public void enrollStudentToCourse(long studentId, long courseId) {
         try {
             Optional<Course> course = courseDao.findById(courseId);
             Optional<Student> student = studentDao.findById(studentId);
@@ -82,7 +86,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void removeStudentFromCourse(int studentId, int courseId) {
+    public void removeStudentFromCourse(long studentId, long courseId) {
         try {
             Optional<Course> course = courseDao.findById(courseId);
             Optional<Student> student = studentDao.findById(studentId);
@@ -104,8 +108,8 @@ public class StudentService {
         return students;
     }
 
-    public Optional<Student> findStudent(int courseId) {
-        Optional<Student> student = studentDao.findById(courseId);
+    public Optional<Student> findStudent(long studentId) {
+        Optional<Student> student = studentDao.findById(studentId);
         student.ifPresent(value -> log.debug("Fount student {}", value));
         return student;
     }

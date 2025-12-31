@@ -49,7 +49,7 @@ class StudentDaoTest {
 
     @Test
     void save_PersistsStudent_WhenStudentIsNew() {
-        Group newGroup = new Group(1, "someGroup");
+        Group newGroup = new Group(1L, "someGroup");
 
         Student newStudent = new Student(newGroup, "John", "Doe");
 
@@ -62,14 +62,14 @@ class StudentDaoTest {
 
     @Test
     void update_UpdatesStudentData_WhenStudentExists() {
-        Group newGroup = new Group(1, "someGroup");
+        Group newGroup = new Group(1L, "someGroup");
 
         Student student = new Student(newGroup, "Tom", "Hanks");
         studentDao.save(student);
 
         student.setFirstName("Thomas");
 
-        studentDao.update(student);
+        studentDao.save(student);
 
         Student updatedStudent = studentDao.findAll().stream()
             .filter(s -> s.getLastName().equals("Hanks"))
@@ -81,7 +81,7 @@ class StudentDaoTest {
 
     @Test
     void deleteById_RemovesStudent_WhenStudentIdExists() {
-        Group newGroup = new Group(1, "someGroup");
+        Group newGroup = new Group(1L, "someGroup");
 
         Student student = new Student(newGroup, "Tom", "Hanks");
         studentDao.save(student);
@@ -97,14 +97,14 @@ class StudentDaoTest {
 
     @Test
     void addCourseToStudent_AddsAssociation_WhenStudentNotEnrolled() {
-        Group newGroup = new Group(1, "someGroup");
+        Group newGroup = new Group(1L, "someGroup");
 
         Student student = new Student(newGroup, "Tom", "Hanks");
         studentDao.save(student);
-        int studentId = student.getId();
+        long studentId = student.getId();
 
-        when(courseDao.findById(1)).thenReturn(Optional.of(new Course(1, "Biology", "Description")));
-        Optional<Course> course = courseDao.findById(1);
+        when(courseDao.findById(1L)).thenReturn(Optional.of(new Course(1L, "Biology", "Description")));
+        Optional<Course> course = courseDao.findById(1L);
 
         student.getCourses().add(course.get());
 
@@ -117,7 +117,7 @@ class StudentDaoTest {
     void findById_ReturnStudent_WhenStudentExists() {
         Optional<Student> expected = Optional.empty();
 
-        int studentId = 1;
+        long studentId = 1;
         Optional<Student> result = studentDao.findById(studentId);
 
         assertThat(result).isEqualTo(expected);
@@ -125,7 +125,7 @@ class StudentDaoTest {
 
     @Test
     void findById_ReturnEmptyOptional_WhenCourseNotExists() {
-        int nonExistingStudentId = 12444;
+        long nonExistingStudentId = 12444;
         Optional<Student> result = studentDao.findById(nonExistingStudentId);
 
         assertThat(result).isExactlyInstanceOf(Optional.class);

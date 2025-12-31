@@ -15,7 +15,7 @@ public class Group implements Serializable {
         sequenceName = "groups_id_seq", allocationSize = 10)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "group_seq")
     @Column(name = "group_id")
-    private Integer id;
+    private Long id;
     @Column(name = "group_name")
     private String name;
 
@@ -23,7 +23,7 @@ public class Group implements Serializable {
         this.name = name;
     }
 
-    public Group(Integer id, String name) {
+    public Group(Long id, String name) {
         this.id = id;
         this.name = name;
     }

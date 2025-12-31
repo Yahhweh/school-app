@@ -69,7 +69,7 @@ class CourseServiceTest {
 
     @Test
     void findCourse_returnCourse_whenCourseExists() {
-        int courseId = 1;
+        long courseId = 1;
         Course expected = new Course(courseId, "Math1", "Math Description1");
 
         when(courseDao.findById(courseId)).thenReturn(Optional.of(expected));

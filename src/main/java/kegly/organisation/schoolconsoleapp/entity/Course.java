@@ -15,13 +15,13 @@ public class Course implements Serializable {
         sequenceName = "courses_id_seq", allocationSize = 10)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "course_seq")
     @Column(name = "course_id")
-    private Integer id;
+    private Long id;
     @Column(name = "course_name")
     private String name;
     @Column(name = "course_description")
     private String description;
 
-    public Course(int id, String name, String description) {
+    public Course(Long id, String name, String description) {
         this.id = id;
         this.name = name;
         this.description = description;

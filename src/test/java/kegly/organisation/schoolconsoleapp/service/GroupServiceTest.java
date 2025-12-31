@@ -56,6 +56,6 @@ class GroupServiceTest {
     }
 
     private Group getGroupEntity() {
-        return new Group(1, "Group A");
+        return new Group(1L, "Group A");
     }
 }

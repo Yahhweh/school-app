@@ -45,10 +45,10 @@ public class CourseService {
         return course;
     }
 
-    public Optional<Course> findCourse(int courseId){
-            Optional<Course> course = courseDao.findById(courseId);
-            course.ifPresent(value -> log.debug("Fount course {}", value));
-            return course;
+    public Optional<Course> findCourse(long courseId) {
+        Optional<Course> course = courseDao.findById(courseId);
+        course.ifPresent(value -> log.debug("Fount course {}", value));
+        return course;
     }
 }
 

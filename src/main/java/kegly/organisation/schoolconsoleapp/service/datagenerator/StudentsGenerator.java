@@ -1,7 +1,5 @@
 package kegly.organisation.schoolconsoleapp.service.datagenerator;
 
-import kegly.organisation.schoolconsoleapp.dao.GroupDao;
-import kegly.organisation.schoolconsoleapp.dao.StudentDao;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
 import kegly.organisation.schoolconsoleapp.service.GroupService;
@@ -45,7 +43,7 @@ public class StudentsGenerator implements DataGenerator {
             String firstName = FIRST_NAMES.get(random.nextInt(FIRST_NAMES.size()));
             String lastName = LAST_NAMES.get(random.nextInt(LAST_NAMES.size()));
 
-            studentService.addStudent(new Student(null, firstName, lastName));
+            studentService.createStudent(new Student(null, firstName, lastName));
         }
     }
 

@@ -63,7 +63,7 @@ class GroupDaoTest {
 
     @Test
     void findWithLessOrEqualStudents_ReturnsMatchingGroups() {
-        List<Group> expected = List.of(new Group(2, "Group B"));
+        List<Group> expected = List.of(new Group(2L, "Group B"));
 
         List<Group> result = groupDao.findWithLessOrEqualStudents(1);
 

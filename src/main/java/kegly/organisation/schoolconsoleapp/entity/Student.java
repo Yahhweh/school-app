@@ -19,7 +19,7 @@ public class Student implements Serializable {
         sequenceName = "students_id_seq", allocationSize = 200)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "student_seq")
     @Column(name = "student_id")
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id")
     private Group group;
@@ -40,7 +40,7 @@ public class Student implements Serializable {
         this.lastName = lastName;
     }
 
-    public Student(Integer studentId, Group group, String firstName, String lastName) {
+    public Student(Long studentId, Group group, String firstName, String lastName) {
         this.id = studentId;
         this.group = group;
         this.firstName = firstName;

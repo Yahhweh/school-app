@@ -12,10 +12,6 @@ import java.util.List;
 @Repository
 public interface GroupDao extends JpaRepository<Group, Long> {
 
-    List<Group> findAll();
-
-    Group save(Group group);
-
     @Query("FROM Group g LEFT JOIN Student s ON g.id = s.group.id GROUP BY g HAVING COUNT(s) <= :count")
     List<Group> findWithLessOrEqualStudents(@Param("count") int count);
 }

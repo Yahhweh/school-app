@@ -47,7 +47,7 @@ public class StudentsToCoursesGenerator implements DataGenerator {
             return;
         }
 
-        List<Integer> allCourseIds = allCourses.stream()
+        List<Long> allCourseIds = allCourses.stream()
             .map(Course::getId)
             .collect(Collectors.toList());
 
@@ -61,8 +61,8 @@ public class StudentsToCoursesGenerator implements DataGenerator {
         }
     }
 
-    private void assignCourses(int studentId, int quantityCourses, List<Integer> sourceCourseIds) {
-        List<Integer> availableIds = new ArrayList<>(sourceCourseIds);
+    private void assignCourses(long studentId, int quantityCourses, List<Long> sourceCourseIds) {
+        List<Long> availableIds = new ArrayList<>(sourceCourseIds);
 
         for (int j = 0; j < quantityCourses; j++) {
             if (availableIds.isEmpty()) {
@@ -70,7 +70,7 @@ public class StudentsToCoursesGenerator implements DataGenerator {
             }
 
             int randomIndex = random.nextInt(availableIds.size());
-            Integer courseId = availableIds.get(randomIndex);
+            Long courseId = availableIds.get(randomIndex);
 
             availableIds.remove(randomIndex);
 

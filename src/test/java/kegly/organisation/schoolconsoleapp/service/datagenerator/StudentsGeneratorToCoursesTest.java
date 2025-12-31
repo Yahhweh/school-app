@@ -17,9 +17,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,10 +57,10 @@ class StudentsGeneratorToCoursesTest {
 
         studentsToCoursesGenerator.generate(STUDENTS_AMOUNT);
         verify(mockStudentService, atLeast(STUDENTS_AMOUNT * MIN_COURSES))
-            .enrollStudentToCourse(anyInt(), anyInt());
+            .enrollStudentToCourse(anyLong(), anyLong());
 
         verify(mockStudentService, atMost(STUDENTS_AMOUNT * MAX_COURSES))
-            .enrollStudentToCourse(anyInt(), anyInt());
+            .enrollStudentToCourse(anyLong(), anyLong());
     }
 
     @Test
@@ -76,8 +76,8 @@ class StudentsGeneratorToCoursesTest {
 
         studentsToCoursesGenerator.generate(requestedGenerationAmount);
 
-        ArgumentCaptor<Integer> studentIdCaptor = ArgumentCaptor.forClass(Integer.class);
-        verify(mockStudentService, atLeastOnce()).enrollStudentToCourse(studentIdCaptor.capture(), anyInt());
+        ArgumentCaptor<Long> studentIdCaptor = ArgumentCaptor.forClass(Long.class);
+        verify(mockStudentService, atLeastOnce()).enrollStudentToCourse(studentIdCaptor.capture(), anyLong());
 
         long uniqueStudentsProcessed = studentIdCaptor.getAllValues().stream()
             .distinct()
@@ -93,7 +93,7 @@ class StudentsGeneratorToCoursesTest {
 
         studentsToCoursesGenerator.generate(10);
 
-        verify(mockStudentService, never()).enrollStudentToCourse(anyInt(), anyInt());
+        verify(mockStudentService, never()).enrollStudentToCourse(anyLong(), anyLong());
     }
 
     @Test
@@ -103,13 +103,13 @@ class StudentsGeneratorToCoursesTest {
 
         studentsToCoursesGenerator.generate(10);
 
-        verify(mockStudentService, never()).enrollStudentToCourse(anyInt(), anyInt());
+        verify(mockStudentService, never()).enrollStudentToCourse(anyLong(), anyLong());
     }
 
     private List<Student> createRealStudents(int count) {
-        return IntStream.rangeClosed(1, count)
+        return LongStream.rangeClosed(1, count)
             .mapToObj(i -> {
-                Student s = new Student(new Group(1, "Group11"), "Student", "Number" + i);
+                Student s = new Student(new Group(1L, "Group11"), "Student", "Number" + i);
                 s.setId(i);
                 return s;
             })
@@ -117,7 +117,7 @@ class StudentsGeneratorToCoursesTest {
     }
 
     private List<Course> createRealCourses(int count) {
-        return IntStream.rangeClosed(1, count)
+        return LongStream.rangeClosed(1, count)
             .mapToObj(i -> {
                 Course c = new Course(i, "Course" + i, "Desc");
                 c.setId(i);
@@ -128,7 +128,7 @@ class StudentsGeneratorToCoursesTest {
 
     private List<Student> createMockStudents(int count) {
         List<Student> students = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
+        for (long i = 0; i < count; i++) {
             Student s = mock(Student.class);
             when(s.getId()).thenReturn(i + 1);
             students.add(s);
@@ -138,7 +138,7 @@ class StudentsGeneratorToCoursesTest {
 
     private List<Course> createMockCourses(int count) {
         List<Course> courses = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
+        for (long i = 0; i < count; i++) {
             Course c = mock(Course.class);
             when(c.getId()).thenReturn(i + 1);
             courses.add(c);

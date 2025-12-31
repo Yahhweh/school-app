@@ -108,7 +108,7 @@ public class ConsoleMenu {
         System.out.print("Enter last name: ");
         String lastName = scanner.nextLine();
         try {
-            studentService.addStudent(new Student(firstName, lastName));
+            studentService.createStudent(new Student(firstName, lastName));
             System.out.println("Student successfully added!");
         } catch (DaoException e) {
             System.out.println("Failed to add student");

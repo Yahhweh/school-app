@@ -9,14 +9,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 @SpringBootTest(classes = {StudentService.class})
 class StudentServiceTest {
@@ -44,17 +45,17 @@ class StudentServiceTest {
     }
 
     @Test
-    void addStudent_shouldCallDaoClass_WhenStudentProvided() {
+    void createStudent_shouldCallDaoClass_WhenStudentProvided() {
         Student newStudent = getStudentEntity();
 
-        studentService.addStudent(newStudent);
+        studentService.createStudent(newStudent);
 
         verify(studentDao).save(newStudent);
     }
 
     @Test
     void deleteStudent_callDaoDelete_whenIdIsProvided() {
-        int studentId = 5;
+        long studentId = 5;
 
         Group newGroup = getGroupEntity();
         Student mockStudent = new Student(newGroup, "Test", "User");
@@ -69,8 +70,8 @@ class StudentServiceTest {
 
     @Test
     void enrollStudentToCourse_shouldAddCourseToStudent_WhenEntitiesExist() {
-        int studentId = 1;
-        int courseId = 2;
+        long studentId = 1;
+        long courseId = 2;
         Student mockStudent = getStudentEntity();
         Course mockCourse = getCourseEntity();
 
@@ -87,8 +88,8 @@ class StudentServiceTest {
 
     @Test
     void removeStudentFromCourse_shouldRemoveCourseFromCollection_WhenEntitiesExist() {
-        int studentId = 1;
-        int courseId = 10;
+        long studentId = 1;
+        long courseId = 10;
 
         Group newGroup = getGroupEntity();
 
@@ -120,7 +121,7 @@ class StudentServiceTest {
 
     @Test
     void findStudent_FindStudentById_WhenStudentExists() {
-        int studentId = 1;
+        long studentId = 1;
         Student expectedStudent = new Student(studentId, null, "StudentName1", "StudentSureName1");
         when(studentDao.findById(studentId)).thenReturn(Optional.of(expectedStudent));
 
@@ -129,6 +130,22 @@ class StudentServiceTest {
         assertThat(result)
             .isPresent()
             .contains(expectedStudent);
+    }
+
+    @Test
+    void renameStudent_throwIllegalArgumentException_WhenStudentIdIsNull() {
+
+        Student studentWithNoId = new Student(null, null, "name", "sureName");
+        when(studentDao.findById(anyLong())).thenReturn(Optional.of(studentWithNoId));
+
+        Student student = studentDao.findById(1L)
+            .orElseThrow(() -> new AssertionError("Student not found"));
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            studentService.renameStudent(student);
+        });
+
+        assertThat("studentId cannot be null").isEqualTo(exception.getMessage());
     }
 
     private Course getCourseEntity() {
@@ -140,6 +157,6 @@ class StudentServiceTest {
     }
 
     private Group getGroupEntity() {
-        return new Group(1, "Group11");
+        return new Group(1L, "Group11");
     }
 }

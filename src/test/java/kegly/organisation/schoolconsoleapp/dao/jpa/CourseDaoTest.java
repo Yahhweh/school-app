@@ -57,7 +57,7 @@ class CourseDaoTest {
 
     @Test
     void findByStudentId_ReturnsCourses_WhenStudentHasEnrollments() {
-        Course expected1 = new Course(11, "Biology", "Basic Biology");
+        Course expected1 = new Course(11L, "Biology", "Basic Biology");
         Course expected2 = getCourseEntity();
 
         List<Course> expectedResult = List.of(expected1, expected2);
@@ -90,13 +90,13 @@ class CourseDaoTest {
     void findById_ReturnEmpty_WhenCurseDoesNotExist() {
         Optional<Course> expected = Optional.empty();
 
-        int studentId = 1;
-        Optional<Course> result = courseDao.findById(studentId);
+        long courseId = 1;
+        Optional<Course> result = courseDao.findById(courseId);
 
         assertThat(result).isEqualTo(expected);
     }
 
     private Course getCourseEntity() {
-        return new Course(10, "Math", "Algebra and Geometry");
+        return new Course(10L, "Math", "Algebra and Geometry");
     }
 }

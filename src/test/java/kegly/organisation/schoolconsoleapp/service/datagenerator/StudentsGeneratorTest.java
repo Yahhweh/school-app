@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 
 import static org.mockito.Mockito.*;
 
@@ -22,9 +22,9 @@ import static org.mockito.Mockito.*;
 class StudentsGeneratorTest {
 
     @Mock
-    StudentService mockStudent;
+    StudentService studentService;
     @Mock
-    GroupService mockGroup;
+    GroupService groupService;
     @InjectMocks
     StudentsGenerator studentsGenerator;
     private static final int studentsAmount = 200;
@@ -32,44 +32,44 @@ class StudentsGeneratorTest {
     @Test
     public void generate_shouldSaveStudents() {
         studentsGenerator.generate(studentsAmount);
-        verify(mockStudent, times(200)).addStudent(any(Student.class));
+        verify(studentService, times(200)).createStudent(any(Student.class));
     }
 
     @Test
     public void generate_shouldSaveNothing() {
         studentsGenerator.generate(0);
-        verify(mockStudent, times(0)).addStudent(any(Student.class));
+        verify(studentService, times(0)).createStudent(any(Student.class));
     }
 
     @Test
     void assignRandomGroups_shouldDoNothing_whenNoGroups() {
-        when(mockGroup.findAllGroups()).thenReturn(Collections.emptyList());
-        when(mockStudent.findAllStudents()).thenReturn(new ArrayList<>(createStudents(10)));
+        when(groupService.findAllGroups()).thenReturn(Collections.emptyList());
+        when(studentService.findAllStudents()).thenReturn(new ArrayList<>(createStudents(10)));
 
         studentsGenerator.assignRandomGroups(1, 10);
 
-        verify(mockStudent, never()).renameStudent(any());
+        verify(studentService, never()).renameStudent(any());
     }
 
     @Test
     void assignRandomGroups_shouldDoNothing_whenNoStudents() {
-        when(mockGroup.findAllGroups()).thenReturn(createGroups(5));
-        when(mockStudent.findAllStudents()).thenReturn(new ArrayList<>());
+        when(groupService.findAllGroups()).thenReturn(createGroups(5));
+        when(studentService.findAllStudents()).thenReturn(new ArrayList<>());
 
         studentsGenerator.assignRandomGroups(1, 10);
 
-        verify(mockStudent, never()).renameStudent(any());
+        verify(studentService, never()).renameStudent(any());
     }
 
 
     private List<Student> createStudents(int count) {
-        return IntStream.rangeClosed(1, count)
+        return LongStream.rangeClosed(1, count)
             .mapToObj(i -> new Student(i, null, "Student" + 1, "LastStudent" + 1))
             .collect(Collectors.toList());
     }
 
     private List<Group> createGroups(int count) {
-        return IntStream.rangeClosed(1, count)
+        return LongStream.rangeClosed(1, count)
             .mapToObj(i -> new Group("Group" + 1))
             .collect(Collectors.toList());
     }
