@@ -35,11 +35,11 @@ class StudentServiceTest {
         Course newCourse = getCourseEntity();
         List<Student> expected = Collections.singletonList(new Student("John", "Doe"));
 
-        when(studentDao.findByCourseName(newCourse.getName())).thenReturn(expected);
+        when(studentDao.findByCoursesName(newCourse.getName())).thenReturn(expected);
 
         List<Student> result = studentService.findStudentsByCourseName(newCourse.getName());
 
-        verify(studentDao).findByCourseName(newCourse.getName());
+        verify(studentDao).findByCoursesName(newCourse.getName());
 
         assertThat(result).isEqualTo(expected);
     }

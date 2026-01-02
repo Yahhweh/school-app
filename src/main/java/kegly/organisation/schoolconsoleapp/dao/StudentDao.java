@@ -11,7 +11,6 @@ import java.util.List;
 @Repository
 public interface StudentDao extends JpaRepository<Student, Long> {
 
-    @Query("SELECT s FROM Student s JOIN s.courses c WHERE c.name = :name")
-    List<Student> findByCourseName(@Param("name") String courseName);
+    List<Student> findByCoursesName(String courseName);
 
 }

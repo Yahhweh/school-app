@@ -27,7 +27,7 @@ public class StudentService {
     }
 
     public List<Student> findStudentsByCourseName(String courseName) {
-        List<Student> students = studentDao.findByCourseName(courseName);
+        List<Student> students = studentDao.findByCoursesName(courseName);
         log.debug("Found {} students in DB by CourseName {}", students.size(), courseName);
         return students;
     }

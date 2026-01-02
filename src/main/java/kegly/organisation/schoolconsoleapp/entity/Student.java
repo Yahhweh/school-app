@@ -16,7 +16,7 @@ public class Student implements Serializable {
 
     @Id
     @SequenceGenerator(name = "student_seq",
-        sequenceName = "students_id_seq", allocationSize = 200)
+        sequenceName = "students_id_seq", allocationSize = 10)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "student_seq")
     @Column(name = "student_id")
     private Long id;

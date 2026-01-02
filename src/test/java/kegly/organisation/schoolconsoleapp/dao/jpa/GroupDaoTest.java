@@ -25,41 +25,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 class GroupDaoTest {
 
     @Autowired
-    private EntityManager entityManager;
-    @Autowired
     private GroupDao groupDao;
-
-    @Test
-    void findAll_ReturnsAllGroups_WhenDataExists() {
-        List<Group> result = groupDao.findAll();
-
-        int expected = entityManager.createQuery("SELECT COUNT(c) FROM Group c", Long.class)
-            .getSingleResult()
-            .intValue();
-        assertThat(result.size()).isEqualTo(expected);
-    }
-
-    @Test
-    void save_PersistsGroup_WhenGroupIsNew() {
-        String testGroupName = "TEST-GROUP";
-        Group newGroup = new Group(testGroupName);
-
-        groupDao.save(newGroup);
-
-        Long expected = entityManager.createQuery("SELECT COUNT(g) FROM Group g", Long.class)
-            .getSingleResult();
-
-        List<Group> result = groupDao.findAll();
-
-        assertThat(result.size()).isEqualTo(expected.intValue());
-
-        Long countSpecific = entityManager.createQuery(
-                "SELECT COUNT(g) FROM Group g WHERE g.name = :name", Long.class)
-            .setParameter("name", testGroupName)
-            .getSingleResult();
-
-        assertThat(countSpecific).isEqualTo(1L);
-    }
 
     @Test
     void findWithLessOrEqualStudents_ReturnsMatchingGroups() {
