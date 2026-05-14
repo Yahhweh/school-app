@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.dao;
+package kegly.organisation.schoolconsoleapp.repository;
 
 public class DaoException extends RuntimeException {
 

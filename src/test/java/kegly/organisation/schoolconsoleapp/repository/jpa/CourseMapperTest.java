@@ -1,7 +1,7 @@
-package kegly.organisation.schoolconsoleapp.dao.jpa;
+package kegly.organisation.schoolconsoleapp.repository.jpa;
 
 import jakarta.persistence.EntityManager;
-import kegly.organisation.schoolconsoleapp.dao.CourseDao;
+import kegly.organisation.schoolconsoleapp.repository.CourseRepository;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,18 +19,18 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
-    classes = CourseDao.class))
+    classes = CourseRepository.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(
     scripts = {"/datasets/course_dao.sql"},
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
-class CourseDaoTest {
+class CourseMapperTest {
 
     @Autowired
     private EntityManager entityManager;
     @Autowired
-    private CourseDao courseDao;
+    private CourseRepository courseRepository;
 
     @Test
     void findByStudentId_ReturnsCourses_WhenStudentHasEnrollments() {
@@ -39,7 +39,7 @@ class CourseDaoTest {
 
         List<Course> expectedResult = List.of(expected1, expected2);
 
-        List<Course> result = courseDao.findByStudentId(100);
+        List<Course> result = courseRepository.findByStudentId(100);
 
         result.sort(Comparator.comparing(Course::getName));
 
@@ -50,7 +50,7 @@ class CourseDaoTest {
     void findByName_ReturnCourse_WhenCourseExists() {
         Course expected = getCourseEntity();
 
-        Optional<Course> result = courseDao.findByName("Math");
+        Optional<Course> result = courseRepository.findByName("Math");
 
         assertThat(result).isPresent();
         assertThat(result.get()).isEqualTo(expected);
@@ -58,7 +58,7 @@ class CourseDaoTest {
 
     @Test
     void findByName_ReturnEmptyOptional_WhenCourseNotExists() {
-        Optional<Course> result = courseDao.findByName("Physics");
+        Optional<Course> result = courseRepository.findByName("Physics");
 
         assertThat(result).isEmpty();
     }

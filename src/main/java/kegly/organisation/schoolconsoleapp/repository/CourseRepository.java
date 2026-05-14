@@ -1,4 +1,4 @@
-package kegly.organisation.schoolconsoleapp.dao;
+package kegly.organisation.schoolconsoleapp.repository;
 
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface CourseDao extends JpaRepository<Course, Long> {
+public interface CourseRepository extends JpaRepository<Course, Long> {
 
     @Query("SELECT s.courses FROM Student s WHERE s.id = :studentId")
     List<Course> findByStudentId(@Param("studentId") int studentId);

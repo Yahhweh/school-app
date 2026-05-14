@@ -1,6 +1,6 @@
 package kegly.organisation.schoolconsoleapp.service;
 
-import kegly.organisation.schoolconsoleapp.dao.CourseDao;
+import kegly.organisation.schoolconsoleapp.repository.CourseRepository;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 class CourseServiceTest {
 
     @MockitoBean
-    CourseDao courseDao;
+    CourseRepository courseRepository;
 
     @Autowired
     CourseService courseService;
@@ -27,7 +27,7 @@ class CourseServiceTest {
     void getAllCourses_shouldReturnCoursesList_whenCoursesExist() {
         Course course = getCourseEntity();
 
-        when(courseDao.findAll()).thenReturn(List.of(course));
+        when(courseRepository.findAll()).thenReturn(List.of(course));
 
         assertThat(courseService.findAllCourses()).isEqualTo(List.of(course));
     }
@@ -38,7 +38,7 @@ class CourseServiceTest {
 
         courseService.createCourse(course);
 
-        verify(courseDao).save(course);
+        verify(courseRepository).save(course);
     }
 
     @Test
@@ -46,12 +46,12 @@ class CourseServiceTest {
         int studentId = 1;
         Course course = getCourseEntity();
 
-        when(courseDao.findByStudentId(studentId)).thenReturn(List.of(course));
+        when(courseRepository.findByStudentId(studentId)).thenReturn(List.of(course));
 
         List<Course> result = courseService.findGroupsByStudentId(studentId);
 
         assertThat(result).isEqualTo(List.of(course));
-        verify(courseDao).findByStudentId(studentId);
+        verify(courseRepository).findByStudentId(studentId);
     }
 
     @Test
@@ -59,12 +59,12 @@ class CourseServiceTest {
         String name = "Math1";
         Optional<Course> course = Optional.of(getCourseEntity());
 
-        when(courseDao.findByName(name)).thenReturn(course);
+        when(courseRepository.findByName(name)).thenReturn(course);
 
         Optional<Course> result = courseService.findGroupsByName(name);
 
         assertThat(result).isEqualTo(course);
-        verify(courseDao).findByName(name);
+        verify(courseRepository).findByName(name);
     }
 
     @Test
@@ -72,9 +72,9 @@ class CourseServiceTest {
         long courseId = 1;
         Course expected = new Course(courseId, "Math1", "Math Description1");
 
-        when(courseDao.findById(courseId)).thenReturn(Optional.of(expected));
+        when(courseRepository.findById(courseId)).thenReturn(Optional.of(expected));
 
-        assertThat(courseService.findCourse(courseId).get())
+        assertThat(courseService.findCourse(courseId))
             .isEqualTo(expected);
     }
 

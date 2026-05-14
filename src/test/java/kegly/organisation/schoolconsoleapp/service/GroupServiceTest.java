@@ -1,6 +1,6 @@
 package kegly.organisation.schoolconsoleapp.service;
 
-import kegly.organisation.schoolconsoleapp.dao.GroupDao;
+import kegly.organisation.schoolconsoleapp.repository.GroupRepository;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 class GroupServiceTest {
 
     @MockitoBean
-    private GroupDao groupDao;
+    private GroupRepository groupRepository;
     @Autowired
     private GroupService groupService;
 
@@ -27,11 +27,11 @@ class GroupServiceTest {
         int count = 15;
         List<Group> expected = Collections.singletonList(getGroupEntity());
 
-        when(groupDao.findWithLessOrEqualStudents(count)).thenReturn(expected);
+        when(groupRepository.findWithLessOrEqualStudents(count)).thenReturn(expected);
 
         List<Group> result = groupService.findGroupsWithLessOrEqualStudents(count);
 
-        verify(groupDao).findWithLessOrEqualStudents(count);
+        verify(groupRepository).findWithLessOrEqualStudents(count);
 
         assertThat(result).isEqualTo(expected);
     }
@@ -40,10 +40,10 @@ class GroupServiceTest {
     void findAllGroups_returnGroupsList_whenDataIsGiven() {
         List<Group> groups = List.of(getGroupEntity());
 
-        when(groupDao.findAll()).thenReturn(groups);
+        when(groupRepository.findAll()).thenReturn(groups);
 
         assertThat(groupService.findAllGroups()).isEqualTo(groups);
-        verify(groupDao).findAll();
+        verify(groupRepository).findAll();
     }
 
     @Test
@@ -52,7 +52,7 @@ class GroupServiceTest {
 
         groupService.createGroup(newGroup);
 
-        verify(groupDao).save(newGroup);
+        verify(groupRepository).save(newGroup);
     }
 
     private Group getGroupEntity() {

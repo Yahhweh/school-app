@@ -32,7 +32,7 @@ public class CourseGeneratorTest {
     void generate_shouldDoNothing_whenAmountIsZero() {
         courseGenerator.generate(0);
 
-        verify(mockCourseService, never()).createCourse(any());
+        verify(mockCourseService, never()).createCourse((Course) any());
     }
 
     @Test

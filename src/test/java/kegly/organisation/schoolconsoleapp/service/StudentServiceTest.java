@@ -1,7 +1,7 @@
 package kegly.organisation.schoolconsoleapp.service;
 
-import kegly.organisation.schoolconsoleapp.dao.CourseDao;
-import kegly.organisation.schoolconsoleapp.dao.StudentDao;
+import kegly.organisation.schoolconsoleapp.repository.CourseRepository;
+import kegly.organisation.schoolconsoleapp.repository.StudentRepository;
 import kegly.organisation.schoolconsoleapp.entity.Course;
 import kegly.organisation.schoolconsoleapp.entity.Group;
 import kegly.organisation.schoolconsoleapp.entity.Student;
@@ -23,9 +23,9 @@ import static org.mockito.Mockito.*;
 class StudentServiceTest {
 
     @MockitoBean
-    private StudentDao studentDao;
+    private StudentRepository studentRepository;
     @MockitoBean
-    private CourseDao courseDao;
+    private CourseRepository courseRepository;
 
     @Autowired
     private StudentService studentService;
@@ -35,11 +35,11 @@ class StudentServiceTest {
         Course newCourse = getCourseEntity();
         List<Student> expected = Collections.singletonList(new Student("John", "Doe"));
 
-        when(studentDao.findByCoursesName(newCourse.getName())).thenReturn(expected);
+        when(studentRepository.findByCoursesName(newCourse.getName())).thenReturn(expected);
 
         List<Student> result = studentService.findStudentsByCourseName(newCourse.getName());
 
-        verify(studentDao).findByCoursesName(newCourse.getName());
+        verify(studentRepository).findByCoursesName(newCourse.getName());
 
         assertThat(result).isEqualTo(expected);
     }
@@ -50,7 +50,7 @@ class StudentServiceTest {
 
         studentService.createStudent(newStudent);
 
-        verify(studentDao).save(newStudent);
+        verify(studentRepository).save(newStudent);
     }
 
     @Test
@@ -60,12 +60,12 @@ class StudentServiceTest {
         Group newGroup = getGroupEntity();
         Student mockStudent = new Student(newGroup, "Test", "User");
 
-        when(studentDao.findById(studentId)).thenReturn(Optional.of(mockStudent));
+        when(studentRepository.findById(studentId)).thenReturn(Optional.of(mockStudent));
 
         studentService.deleteStudent(studentId);
 
-        verify(studentDao).findById(studentId);
-        verify(studentDao).delete(mockStudent);
+        verify(studentRepository).findById(studentId);
+        verify(studentRepository).delete(mockStudent);
     }
 
     @Test
@@ -75,13 +75,13 @@ class StudentServiceTest {
         Student mockStudent = getStudentEntity();
         Course mockCourse = getCourseEntity();
 
-        when(studentDao.findById(studentId)).thenReturn(Optional.of(mockStudent));
-        when(courseDao.findById(courseId)).thenReturn(Optional.of(mockCourse));
+        when(studentRepository.findById(studentId)).thenReturn(Optional.of(mockStudent));
+        when(courseRepository.findById(courseId)).thenReturn(Optional.of(mockCourse));
 
         studentService.enrollStudentToCourse(studentId, courseId);
 
-        verify(studentDao).findById(studentId);
-        verify(courseDao).findById(courseId);
+        verify(studentRepository).findById(studentId);
+        verify(courseRepository).findById(courseId);
 
         assertThat(mockStudent.getCourses().contains(mockCourse)).isTrue();
     }
@@ -98,13 +98,13 @@ class StudentServiceTest {
 
         mockStudent.getCourses().add(mockCourse);
 
-        when(studentDao.findById(studentId)).thenReturn(Optional.of(mockStudent));
-        when(courseDao.findById(courseId)).thenReturn(Optional.of(mockCourse));
+        when(studentRepository.findById(studentId)).thenReturn(Optional.of(mockStudent));
+        when(courseRepository.findById(courseId)).thenReturn(Optional.of(mockCourse));
 
         studentService.removeStudentFromCourse(studentId, courseId);
 
-        verify(studentDao).findById(studentId);
-        verify(courseDao).findById(courseId);
+        verify(studentRepository).findById(studentId);
+        verify(courseRepository).findById(courseId);
 
         assertThat(mockStudent.getCourses().contains(mockCourse)).isFalse();
         assertEquals(0, mockStudent.getCourses().size());
@@ -114,7 +114,7 @@ class StudentServiceTest {
     void findAllStudents_FindAllStudents_WhenStudentsExists() {
         Student student = getStudentEntity();
 
-        when(studentDao.findAll()).thenReturn(List.of(getStudentEntity()));
+        when(studentRepository.findAll()).thenReturn(List.of(getStudentEntity()));
 
         assertThat(studentService.findAllStudents()).isEqualTo(List.of(student));
     }
@@ -123,7 +123,7 @@ class StudentServiceTest {
     void findStudent_FindStudentById_WhenStudentExists() {
         long studentId = 1;
         Student expectedStudent = new Student(studentId, null, "StudentName1", "StudentSureName1");
-        when(studentDao.findById(studentId)).thenReturn(Optional.of(expectedStudent));
+        when(studentRepository.findById(studentId)).thenReturn(Optional.of(expectedStudent));
 
         Optional<Student> result = studentService.findStudent(studentId);
 
@@ -136,9 +136,9 @@ class StudentServiceTest {
     void renameStudent_throwIllegalArgumentException_WhenStudentIdIsNull() {
 
         Student studentWithNoId = new Student(null, null, "name", "sureName");
-        when(studentDao.findById(anyLong())).thenReturn(Optional.of(studentWithNoId));
+        when(studentRepository.findById(anyLong())).thenReturn(Optional.of(studentWithNoId));
 
-        Student student = studentDao.findById(1L)
+        Student student = studentRepository.findById(1L)
             .orElseThrow(() -> new AssertionError("Student not found"));
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
